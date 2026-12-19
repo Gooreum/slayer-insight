@@ -33,22 +33,26 @@ function checkSummaries(m){
  const rows=aggregateOpinions([],m).rows;
  if(!m.summaries||Object.keys(m.summaries).length!==rows.length)throw Error('topic coverage');
  const safe=s=>typeof s==='string'&&s.trim().length>=8&&s.length<=180&&!/[<>@#“”"\n]|https?:|www\.|\d{5}|네이버\.미|답글쓰기|작성자|닉네임/i.test(s);
- for(const {k,counts} of rows){
-  const item=m.summaries[k];
-  if(!safe(item?.reason)||!Array.isArray(item.examples)||item.examples.length>5)throw Error('reason');
-  for(const e of item.examples){
-   if(!['글','댓글'].includes(e.source)||!['불편','질문','건의','의견'].includes(e.kind)||!safe(e.text))throw Error('summary');
+ for(const {k,boards} of rows){
+  const list=m.summaries[k]?.examples;
+  if(!Array.isArray(list))throw Error('missing entries');
+  const remaining=boards.map(pair=>pair.slice());
+  for(const e of list){
+   const i=['건의','질문','공지'].indexOf(e.board),j=['글','댓글'].indexOf(e.source);
+   if(i<0||j<0||--remaining[i][j]<0)throw Error('unexpected source');
+   if(Object.keys(e).sort().join()!=='board,kind,reason,source,text'||!['불편','질문','건의','의견'].includes(e.kind)||!safe(e.text)||!safe(e.reason)||e.text===e.reason)throw Error('invalid entry');
   }
-  for(const [i,s] of ['글','댓글'].entries()){
-   const n=item.examples.filter(e=>e.source===s).length;
-   if(n>counts[4+i]||!!n!==!!counts[4+i])throw Error('source mismatch');
-  }
+  if(remaining.flat().some(Boolean))throw Error('incomplete topic')
  }
 }
 function cafeSummary(m,k){
- const item=m?.summaries[k];
- if(!item)return '';
- return '<section class="cafeSummary"><h3>카페 의견 <small>AI 익명 요약 · 대표 사례</small></h3>'+
- item.examples.map(e=>'<div><b>'+esc(e.source)+' · '+esc(e.kind)+'</b><span>'+esc(e.text)+'</span></div>').join('')+
- '<p><strong>분류 근거</strong> '+esc(item.reason)+'</p></section>'
+ const list=m?.summaries[k]?.examples;
+ if(!list)return '';
+ return '<section class="cafeSummary"><h3>카페 의견 '+list.length+'건 <small>AI 익명 요약</small></h3>'+
+ ['글','댓글'].map(source=>{
+  const entries=list.filter(e=>e.source===source);
+  if(!entries.length)return '';
+  return '<details '+(entries.length<=4?'open':'')+'><summary>'+(source==='글'?'게시글':'댓글')+' '+entries.length+'건 · 요약과 분류 근거</summary>'+
+  '<ol>'+entries.map((e,i)=>'<li class="cafeEntry"><div><b>'+esc(e.kind)+'</b><small>'+esc(e.board)+' 게시판 · '+source+' '+(i+1)+'</small></div><p>'+esc(e.text)+'</p><div class="reason"><b>분류 근거</b> '+esc(e.reason)+'</div></li>').join('')+'</ol></details>'
+ }).join('')+'</section>'
 }

@@ -25,11 +25,18 @@ assert.ok(view.innerHTML.includes('전체 의견'))
 assert.equal(run('recentStores(annual,365,"전체").length'),ctx.f.year.docs.length)
 run('reviewDays=30;drawLive()')
 assert.ok(view.innerHTML.includes('카페 댓글'))
-console.log('OK')
-assert.equal((view.innerHTML.match(/class="cafeSummary"/g)||[]).length,Object.keys(m.summaries).length)
-for(const patch of [{reason:'https://example.com'},{examples:[]},{examples:[{source:'글',kind:'질문',text:'테스트를 위한 예시 문장입니다.'}]}]){
- ctx.patch=patch
- assert.throws(()=>run('checkMembers({...m,summaries:{...m.summaries,H:{...m.summaries.H,...patch}}})'))
+const rows=run('aggregateOpinions([],m)')
+for(const [pattern,n] of [[/class="cafeSummary"/g,rows.rows.length],[/class="cafeEntry"/g,rows.matched],[/class="reason"/g,rows.matched]])assert.equal((view.innerHTML.match(pattern)||[]).length,n)
+for(const row of rows.rows){
+ const list=m.summaries[row.k].examples
+ assert.equal(list.length,row.n)
+ for(const e of list)assert.ok(view.innerHTML.includes(run('esc('+JSON.stringify(e.reason)+')')))
+}
+for(const change of [a=>a.pop(),a=>a.push(a[0]),a=>a[0].reason='',a=>a[0].board='기타',a=>a[0].text='https://example.com',a=>a[0].id=123]){
+ ctx.bad=structuredClone(m)
+ change(Object.values(ctx.bad.summaries)[0].examples)
+ assert.throws(()=>run('checkMembers(bad)'))
 }
 run('reviewDays=365;drawLive()')
 assert.ok(!view.innerHTML.includes('cafeSummary'))
+console.log('OK',rows.matched,rows.rows.map(r=>r.k+r.n))

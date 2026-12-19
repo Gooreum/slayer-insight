@@ -1,6 +1,6 @@
 # Slayer Insight · 슬레이어 키우기 유저 의견 현황
 
-[모바일 데모](https://gooreum.github.io/slayer-insight/?v=25) · [분석 실행 기록](https://github.com/Gooreum/slayer-insight/actions/workflows/live.yml)
+[모바일 데모](https://gooreum.github.io/slayer-insight/?v=26) · [분석 실행 기록](https://github.com/Gooreum/slayer-insight/actions/workflows/live.yml)
 
 ## 수집과 분류
 
@@ -13,3 +13,7 @@
 ## 검증
 
 node test.mjs 또는 node test.mjs evidence.json으로 화면과 집계 검사를 실행합니다. requests 설치 후 python3 scripts/test_live.py로 근거 검증과 발행 중단 조건을 확인합니다.
+
+## 카페 의견 대조
+
+30일 전체 화면에서 주제별 게시글과 댓글 목록을 열면 각각의 익명 요약과 분류 근거가 표시됩니다. 일반 글과 공지 댓글을 포함하며 공지 본문, 주제가 없는 대화, 빈 댓글과 가려진 댓글은 목록에서 제외합니다. 표시 번호는 원문 식별자와 무관합니다. 주제, 게시판, 글·댓글 구분별 합계가 한 건이라도 다르거나 개별 근거가 없으면 해당 스냅샷을 사용하지 않습니다.
