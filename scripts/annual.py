@@ -1,9 +1,8 @@
 """Rolling public store archive. No account or author fields."""
-from live import now,KST,fetch,topics,model,instruction,reviews,Sort
+from live import now,KST,fetch,reviews,Sort
 from datetime import datetime,timezone,timedelta
-from pathlib import Path
 from collections import Counter
-import json,requests,re,hashlib,time,os
+import re,time
 
 
 start=now-timedelta(days=365)
@@ -39,9 +38,8 @@ def collect(src,m,lang):
    recent+=1
    url=f'https://apps.apple.com/{m}/app/id1635712706?see-all=reviews&reviewId={rid}' if src=='iOS' else f'https://play.google.com/store/apps/details?id=com.gear2.growslayer&gl={m}&reviewId={rid}'
    date=dt.astimezone(KST).isoformat(timespec='seconds')
-   key=hashlib.sha256((model+instruction+url+body).encode()).hexdigest()
    if (src,rid) not in rows or date>rows[src,rid]['date']:
-    rows[src,rid]=dict(key=key,date=date,src=src,star=star,version=v,url=url,body=body)
+    rows[src,rid]=dict(date=date,src=src,star=star,version=v,url=url,body=body)
   if min(b[0] for b in batch)<start:reason='cutoff';break
   if src=='Android':
    token=next_token

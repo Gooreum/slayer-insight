@@ -1,20 +1,21 @@
-const feedUrl='https://raw.githubusercontent.com/Gooreum/slayer-insight/brief-feed/report.json';
+const feedUrl='https://raw.githubusercontent.com/Gooreum/slayer-insight/verified-feed/evidence.json';
 const workflow='https://github.com/Gooreum/slayer-insight/actions';
 let feed,feedError=false;
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
-function validateFeed(f){
- const hosts={'Android':'play.google.com',iOS:'apps.apple.com','디시인사이드':'gall.dcinside.com',Reddit:'www.reddit.com'};
- if(!Number.isFinite(Date.parse(f.checked))||!Number.isFinite(Date.parse(f.analyzed))||!/^\d+$/.test(f.run)||!f.status||!f.docs.length||!f.audit||!f.counts)throw Error('metadata');
- for(const d of f.docs){
+function accept(f){
+ const c=f.community, a=validateAnnual(f.year);
+ if(!f.version||!f.model||!c.status||!c.docs.length||a.checked!==c.checked)throw Error('metadata');
+ for(const d of c.docs){
   const u=new URL(d.url);
-  if(!d.excerpt||u.protocol!=='https:'||u.hostname!==hosts[d.src]||!(Date.parse(d.date)<=Date.parse(f.checked)+60000&&Date.parse(d.date)>=Date.parse(f.checked)-30*day))throw Error('source')
+  if(u.protocol!=='https:'||u.hostname!==({'디시인사이드':'gall.dcinside.com',Reddit:'www.reddit.com'})[d.src]||!(Date.parse(d.date)<=Date.parse(c.checked)&&Date.parse(d.date)>=Date.parse(c.checked)-30*day-1000))throw Error('source')
  }
- if(new Set(f.docs.map(d=>d.key)).size!==f.docs.length)throw Error('duplicate');
- for(const d of f.docs)if(!d.key||!Array.isArray(d.codes)||!d.codes.length||!d.codes.every(k=>Object.hasOwn(plans,k)))throw Error('coverage');
- for(const s of Object.keys(hosts))if(f.counts[s]!==f.docs.filter(d=>d.src===s).length)throw Error('count');
- cafeThreads(f);return f
+ const ids=new Set();
+ for(const d of [...a.docs,...c.docs]){
+  if(!d.key||ids.has(d.key)||!d.excerpt?.trim()||!Array.isArray(d.codes)||d.codes.length!==1||!Object.hasOwn(plans,d.codes[0]))throw Error('evidence');
+  ids.add(d.key)
+ }
+ feed=c;annual={...a,model:f.model}
 }
-const annualUrl='https://raw.githubusercontent.com/Gooreum/slayer-insight/store-year/year.json';
 let annual,reviewDays=30,annualError=false;
 const periodsAvailable=[7,30,90,180,365];
 function validateAnnual(a){
@@ -29,20 +30,9 @@ function validateAnnual(a){
  for(const src of ['Android','iOS'])if(!a.counts[src]||a.counts[src]!==a.docs.filter(d=>d.src===src).length)throw Error('annual totals');
  return a
 }
-async function loadYear(){
- try{
-  const r=await fetch(annualUrl,{cache:'no-store',signal:AbortSignal.timeout(20000)});
-  if(!r.ok)throw Error('annual');
-  annual=validateAnnual(await r.json());
-  try{localStorage.setItem('storeYear',JSON.stringify(annual))}catch{}
- }catch{
-  annualError=true;
-  try{annual=validateAnnual(JSON.parse(localStorage.getItem('storeYear')))}catch{}
- }
-}
 function recentStores(a,days,os){
  const end=Date.parse(a.checked),start=end-days*day;
- return a.docs.filter(d=>['Android','iOS'].includes(d.src)&&(os==='전체'||os===d.src)&&Date.parse(d.date)>=start-1000&&Date.parse(d.date)<=end).map(reconcile)
+ return a.docs.filter(d=>['Android','iOS'].includes(d.src)&&(os==='전체'||os===d.src)&&Date.parse(d.date)>=start-1000&&Date.parse(d.date)<=end)
 }
 function periodSelect(a){
  const end=Date.parse(a.checked);
@@ -52,17 +42,22 @@ function periodSelect(a){
  (annualError?'<p>'+(annual?'최근 저장된 연간 자료를 표시해요.':'연간 자료를 불러오지 못해 최근 30일까지만 표시해요.')+'</p>':'')
 }
 async function loadLive(){
- const both=Promise.all([fetchMembers(),loadYear()]);
+ const members=fetchMembers();
  try{
-  const r=await fetch(feedUrl,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  const r=await fetch(feedUrl,{cache:'no-store',signal:AbortSignal.timeout(25000)});
   if(!r.ok)throw Error('fetch');
-  feed=validateFeed(await r.json());
-  try{localStorage.setItem('brief12',JSON.stringify(feed))}catch{}
+  const f=await r.json();
+  const decisions=await fetch('data/qa.json',{cache:'no-store'});
+  if(!decisions.ok)throw Error('missing audit');
+  const audited=await decisions.json();
+  for(const d of [...f.year.docs,...f.community.docs])if(Object.hasOwn(audited,d.key))d.codes=[audited[d.key]];
+  accept(f);
+  try{localStorage.setItem('verified24',JSON.stringify(f))}catch{}
  }catch{
   feedError=true;
-  try{feed=validateFeed(JSON.parse(localStorage.getItem('brief12')))}catch{}
+  try{accept(JSON.parse(localStorage.getItem('verified24')))}catch{}
  }
- await both;drawLive()
+ await members;drawLive()
 }
 function liveProof(d){
  return '<section class=proof><div class=row><small>'+esc(d.src)+' · '+esc(d.date.slice(0,10))+(d.star?' · ★ '+esc(d.star)+' · '+esc(d.version||'버전 미상'):' · OS 미확인')+'</small><a target=_blank rel=noopener href="'+esc(d.url)+'">원문 ↗</a></div><blockquote>'+esc(d.excerpt)+'</blockquote></section>'
@@ -88,12 +83,6 @@ const plans={
  O:['번역·언어 지원 부족',1],
  P:['기타 불편 · 개별 검토'],Q:['긍정·칭찬'],R:['중립·정보 부족']
 };
-function rankIssues(docs){
- return Object.entries(plans).filter(([,v])=>v[1]).map(([k,[title,w,action,metric]])=>{
-  const refs=docs.filter(d=>d.codes.includes(k)),n=refs.length,low=refs.filter(d=>d.star===1||d.star===2).length;
-  return {k,title,w,action,metric,refs,n,low,score:n*w+low}
- }).filter(x=>x.n).sort((a,b)=>b.score-a.score||b.n-a.n||a.k.localeCompare(b.k))
-}
 const reviewVersion=d=>String(d.version||'버전 미상');
 let selectedVersion='';
 function versionReport(reviews,os){
@@ -127,24 +116,18 @@ function drawLive(){
  const f=feed,os=['전체','Android','iOS'][stores.indexOf($('source').value)];
  if(!f&&!annual){$('view').innerHTML='<article>'+(feedError?'의견을 불러오지 못했어요. <button onclick="location.reload()">다시 시도</button>':'유저 의견을 불러오는 중…')+'</article>';return}
  const source=annual||f;
- const recentByKey=new Map((f?.docs||[]).map(d=>[d.key,d]));
- const reviews=recentStores(source,reviewDays,os).map(d=>{
-  const checked=recentByKey.get(d.key);
-  return annual&&checked?reconcile(checked):annual?annualReview(d):d
- });
+ const reviews=recentStores(source,reviewDays,os);
  const comparison=versionReport(reviews,os);
  const integrated=!!f&&os==='전체'&&!selectedVersion&&reviewDays===30;
- const other=integrated?f.docs.filter(d=>!['Android','iOS'].includes(d.src)).map(reconcile):[];
+ const other=integrated?f.docs.filter(d=>!['Android','iOS'].includes(d.src)):[];
  const normal=selectedVersion?reviews.filter(d=>reviewVersion(d)===selectedVersion):reviews.concat(other);
- const threads=integrated?cafeThreads(f):[];
- const docs=normal.concat(threads);
+ const docs=normal;
  const errors=Object.entries(f?.status||{}).filter(([,v])=>v!=='ok').map(([k])=>esc(k));
  $('view').innerHTML=periodSelect(source)+
- ((feedError&&!annual)||Date.now()-Date.parse(source.checked)>36*3600000?'<p>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</p>':'')+
+ ((feedError)||Date.now()-Date.parse(source.checked)>36*3600000?'<p>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</p>':'')+
  (feedError&&os==='전체'&&reviewDays===30&&!selectedVersion?'<p>커뮤니티 최신 자료를 확인하지 못했어요.</p>':'')+
- (annual?'<small>연간 리뷰는 AI 분류와 원문 표현 대조를 거친 추정치입니다.</small>':'')+comparison+problemReport(integrated?os:'스토어',docs,integrated?memberStats:null)+
+ (annual?'<small>원문마다 LLM이 대표 주제 하나를 판단해요. 주제별로 공개 원문의 근거를 볼 수 있어요.</small>':'')+comparison+problemReport(integrated?os:'스토어',docs,integrated?memberStats:null)+
  '<details class="deep"><summary>'+ (integrated?'스토어 리뷰와 커뮤니티 글':os==='전체'?'스토어 리뷰':os+' 리뷰')+' '+normal.length+'건 보기</summary>'+normal.map(liveProof).join('')+'</details>'+
- (threads.length?'<details class="deep"><summary>공개 카페 본문 '+threads.length+'건과 댓글 '+threads.reduce((n,t)=>n+t.comments.length,0)+'건</summary>'+threads.map(t=>cafeProof(t)).join('')+'</details>':'')+
- (annual?'<details class="deep"><summary>스토어 수집 범위와 분류 방식</summary><p>최근 365일 공개 텍스트 리뷰를 ID별로 한 번 집계했어요. 별점만 있는 평가는 제외했어요. '+esc(annual.model)+'로 주제 후보를 찾고 발췌문에 관련 표현이 있는지 대조했어요. 표현이 불분명하거나 지원하지 않는 언어는 누락될 수 있어요. 최근 분석본과 일치하는 리뷰는 기존 AI 분류와 발췌 검토 결과를 적용했어요. 공개 목록이 일찍 끝날 수 있어요.</p>'+Object.entries(annual.audit).map(([market,[pages,reason,count]])=>'<p>'+esc(market)+' · '+esc(pages)+'페이지 · 중복 제거 전 '+esc(count)+'건 · '+({cutoff:'기간 경계 확인',end:'목록 끝',empty:'빈 페이지',limit:'페이지 한도',repeat:'페이지 반복'}[reason]||'수집 오류')+'</p>').join('')+'</details>':'')+
+ (annual?'<details class="deep"><summary>스토어 수집 범위와 분류 방식</summary><p>최근 365일 공개 텍스트 리뷰를 ID별로 한 번 집계했어요. 별점만 있는 평가는 제외했어요. '+esc(annual.model)+'가 각 원문에서 대표 주제와 근거를 골랐어요. 주제 후보는 같은 모델이 근거와 문맥을 다시 확인하고, 불확실하면 집계에서 제외해요. 공개 목록이 일찍 끝날 수 있어요.</p>'+Object.entries(annual.audit).map(([market,[pages,reason,count]])=>'<p>'+esc(market)+' · '+esc(pages)+'페이지 · 중복 제거 전 '+esc(count)+'건 · '+({cutoff:'기간 경계 확인',end:'목록 끝',empty:'빈 페이지',limit:'페이지 한도',repeat:'페이지 반복'}[reason]||'수집 오류')+'</p>').join('')+'</details>':'')+
  (integrated&&errors.length?'<small>수집 제외 · '+errors.join(', ')+'</small>':'')
 }

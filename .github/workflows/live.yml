@@ -69,7 +69,9 @@ jobs:
           merge-multiple: true
       - run: |
           pip install -q requests
+          python scripts/test_live.py
           python scripts/evidence.py publish
+          node test.mjs evidence.json
           cp evidence.json "$RUNNER_TEMP/evidence.json"
           if git ls-remote --exit-code origin refs/heads/verified-feed; then
             git fetch --depth=1 origin verified-feed
