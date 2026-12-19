@@ -4,6 +4,7 @@ from urllib.request import urlopen
 from collections import Counter
 import hashlib,json,re
 from google_play_scraper import reviews,Sort
+from match_sources import link
 KST=timezone(timedelta(hours=9))
 end=datetime.now(KST)
 start=(end-timedelta(days=89)).date()
@@ -41,6 +42,7 @@ def collect(source,market,lang):
                 h=hashlib.sha256(re.sub(r'\s+','',body.lower()).encode()).hexdigest()
                 if h in seen:continue
                 seen.add(h)
+                link(body,rid)
                 stats[(str(d),rating)]+=1
                 if not re.fullmatch('[0-9a-zA-Z.-]+',str(rid)):continue
                 print('ITEM '+json.dumps([source,market,str(d),rating,str(rid),ver if ver and re.fullmatch('[0-9.]+',ver) else '',tags(body)]))
