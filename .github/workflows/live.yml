@@ -12,7 +12,7 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           mkdir out
           if git ls-remote --exit-code origin refs/heads/brief-feed; then
             git fetch --depth=1 origin brief-feed
-            git show FETCH_HEAD:live.json > out/live.json
+            if git cat-file -e FETCH_HEAD:report.json; then git show FETCH_HEAD:report.json > out/report.json; fi
           fi
           pip install google-play-scraper==1.2.7 beautifulsoup4==4.13.4 requests
           TZ=UTC python scripts/live.py collect
@@ -32,7 +32,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: validated
-          path: out/live.json
+          path: out/report.json
           retention-days: 1
   publish:
     needs: refresh
@@ -46,16 +46,16 @@ jobs:
           name: validated
           path: out
       - run: |
-          cp out/live.json "$RUNNER_TEMP/report.json"
+          cp out/report.json "$RUNNER_TEMP/report.json"
           if git ls-remote --exit-code origin refs/heads/brief-feed; then
             git fetch --depth=1 origin brief-feed
             git switch -c brief-feed FETCH_HEAD
           else
             git switch --orphan brief-feed
           fi
-          cp "$RUNNER_TEMP/report.json" live.json
+          cp "$RUNNER_TEMP/report.json" report.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add live.json
+          git add report.json
           git commit -m 'Refresh verified public briefing'
           git push origin HEAD:brief-feed
