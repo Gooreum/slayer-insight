@@ -13,5 +13,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python -m pip install google-play-scraper==1.2.7
+      - run: python -m pip install google-play-scraper==1.2.7 beautifulsoup4==4.13.4
       - run: TZ=UTC python scripts/sample.py
