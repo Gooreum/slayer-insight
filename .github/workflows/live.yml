@@ -72,7 +72,7 @@ jobs:
           python scripts/test_live.py
           python scripts/evidence.py publish
           node test.mjs evidence.json
-          cp evidence.json "$RUNNER_TEMP/evidence.json"
+          mv evidence.json "$RUNNER_TEMP/evidence.json"
           if git ls-remote --exit-code origin refs/heads/verified-feed; then
             git fetch --depth=1 origin verified-feed
             git switch -c verified-feed FETCH_HEAD
