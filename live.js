@@ -130,7 +130,7 @@ function drawLive(){
  const recentByKey=new Map((f?.docs||[]).map(d=>[d.key,d]));
  const reviews=recentStores(source,reviewDays,os).map(d=>{
   const checked=recentByKey.get(d.key);
-  return annual&&checked?reconcile(checked):d
+  return annual&&checked?reconcile(checked):annual?annualReview(d):d
  });
  const comparison=versionReport(reviews,os);
  const integrated=!!f&&os==='전체'&&!selectedVersion&&reviewDays===30;
@@ -142,9 +142,9 @@ function drawLive(){
  $('view').innerHTML=periodSelect(source)+
  ((feedError&&!annual)||Date.now()-Date.parse(source.checked)>36*3600000?'<p>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</p>':'')+
  (feedError&&os==='전체'&&reviewDays===30&&!selectedVersion?'<p>커뮤니티 최신 자료를 확인하지 못했어요.</p>':'')+
- comparison+problemReport(integrated?os:'스토어',docs,integrated?memberStats:null)+
+ (annual?'<small>연간 리뷰는 AI 분류와 원문 표현 대조를 거친 추정치입니다.</small>':'')+comparison+problemReport(integrated?os:'스토어',docs,integrated?memberStats:null)+
  '<details class="deep"><summary>'+ (integrated?'스토어 리뷰와 커뮤니티 글':os==='전체'?'스토어 리뷰':os+' 리뷰')+' '+normal.length+'건 보기</summary>'+normal.map(liveProof).join('')+'</details>'+
  (threads.length?'<details class="deep"><summary>공개 카페 본문 '+threads.length+'건과 댓글 '+threads.reduce((n,t)=>n+t.comments.length,0)+'건</summary>'+threads.map(t=>cafeProof(t)).join('')+'</details>':'')+
- (annual?'<details class="deep"><summary>스토어 수집 범위와 분류 방식</summary><p>최근 365일 공개 텍스트 리뷰를 ID별로 한 번 집계했어요. 별점만 있는 평가는 제외했어요. '+esc(annual.model)+'로 가장 가까운 주제를 분류했어요. 최근 분석본과 일치하는 리뷰는 기존 AI 분류와 발췌 검토 결과를 적용했어요. 공개 목록이 일찍 끝날 수 있어요.</p>'+Object.entries(annual.audit).map(([market,[pages,reason,count]])=>'<p>'+esc(market)+' · '+esc(pages)+'페이지 · 중복 제거 전 '+esc(count)+'건 · '+({cutoff:'기간 경계 확인',end:'목록 끝',empty:'빈 페이지',limit:'페이지 한도',repeat:'페이지 반복'}[reason]||'수집 오류')+'</p>').join('')+'</details>':'')+
+ (annual?'<details class="deep"><summary>스토어 수집 범위와 분류 방식</summary><p>최근 365일 공개 텍스트 리뷰를 ID별로 한 번 집계했어요. 별점만 있는 평가는 제외했어요. '+esc(annual.model)+'로 주제 후보를 찾고 발췌문에 관련 표현이 있는지 대조했어요. 표현이 불분명하거나 지원하지 않는 언어는 누락될 수 있어요. 최근 분석본과 일치하는 리뷰는 기존 AI 분류와 발췌 검토 결과를 적용했어요. 공개 목록이 일찍 끝날 수 있어요.</p>'+Object.entries(annual.audit).map(([market,[pages,reason,count]])=>'<p>'+esc(market)+' · '+esc(pages)+'페이지 · 중복 제거 전 '+esc(count)+'건 · '+({cutoff:'기간 경계 확인',end:'목록 끝',empty:'빈 페이지',limit:'페이지 한도',repeat:'페이지 반복'}[reason]||'수집 오류')+'</p>').join('')+'</details>':'')+
  (integrated&&errors.length?'<small>수집 제외 · '+errors.join(', ')+'</small>':'')
 }

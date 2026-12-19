@@ -5,7 +5,7 @@ const nodes={},ctx=vm.createContext({URL,innerWidth:390,Option:class{},document:
 const run=s=>vm.runInContext(s,ctx);
 ctx.records=JSON.parse(fs.readFileSync('data/reviews.json'));
 ctx.releases=JSON.parse(fs.readFileSync('data/releases.json'));
-for(let f of ['engine','dashboard','brief','reviewed','cafe','members','problems','live','app'])run(fs.readFileSync(f+'.js','utf8').split('start().then')[0]);
+for(let f of ['engine','dashboard','brief','reviewed','cafe','members','problems','signals','live','app'])run(fs.readFileSync(f+'.js','utf8').split('start().then')[0]);
 ctx.community=JSON.parse(fs.readFileSync('data/community.json'));
 ctx.bundle=JSON.parse(fs.readFileSync('data/brief.json'));
 run('var data=normalize(records);verify(data);evidence=joinEvidence(bundle,records);cases=bundle.issues;page=6;render()');
@@ -143,3 +143,6 @@ assert(nodes.view.innerHTML.includes('Android 리뷰 3건 보기'));
 assert.throws(()=>run('validateAnnual({...annual,docs:[...annual.docs,annual.docs[0]]})'));
 assert.throws(()=>run('validateAnnual({...annual,start:annual.checked})'));
 console.log('365-day range, all period boundaries, OS and version filters passed');
+
+assert.equal(run("annualReview({codes:['C'],excerpt:'very fun'}).codes[0]"),'R');
+assert.equal(run("annualReview({codes:['K'],excerpt:'Too many ads'}).codes[0]"),'J');
