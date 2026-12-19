@@ -57,17 +57,50 @@ function rankIssues(docs){
   return {k,title,w,action,metric,refs,n,low,score:n*w+low}
  }).filter(x=>x.n).sort((a,b)=>b.score-a.score||b.n-a.n||a.k.localeCompare(b.k))
 }
+const reviewVersion=d=>String(d.version||'버전 미상');
+let selectedVersion='';
+function versionReport(reviews,os){
+ const versions=[...new Set(reviews.map(reviewVersion))].sort((a,b)=>a==='버전 미상'?1:b==='버전 미상'?-1:b.localeCompare(a,'en',{numeric:true}));
+ if(!versions.includes(selectedVersion))selectedVersion='';
+ if(!versions.length)return '';
+ const columns=versions.map(v=>{
+  const docs=reviews.filter(d=>reviewVersion(d)===v);
+  return {v,docs,counts:Object.fromEntries(aggregateOpinions(docs,null).rows.map(r=>[r.k,r.n]))}
+ });
+ const options=columns.map(({v,docs})=>'<option value="'+esc(v)+'" '+(selectedVersion===v?'selected':'')+'>'+esc(v)+' · '+docs.length+'건</option>').join('');
+ const head='<label class="versionSelect">게임 버전<select onchange="selectedVersion=this.value;drawLive()" aria-label="게임 버전"><option value="">전체 버전</option>'+options+'</select></label>';
+ const known=columns.filter(c=>c.v!=='버전 미상');
+ const cell=(c,s)=>'<td'+(c.v===selectedVersion?' class="selectedBuild"':'')+'>'+s+'</td>';
+ const row=(label,values)=>'<tr><th scope="row">'+label+'</th>'+columns.map((c,i)=>cell(c,values(c,i))).join('')+'</tr>';
+ const sources=(os==='전체'?['Android','iOS']:[os]).map(src=>row(src,c=>c.docs.filter(d=>d.src===src).length)).join('');
+ const topics=aggregateOpinions(reviews,null).rows;
+ const body=topics.map(({k})=>row(topicText[k][0],(c,i)=>{
+  const n=c.counts[k]||0,prev=known[i+1];
+  const state=os!=='전체'&&prev&&n?(prev.counts[k]?'연속 언급':'직전 0건'):'';
+  return '<b>'+n+'</b><br><small>'+(100*n/c.docs.length).toFixed(1)+'%</small>'+(state?'<br><small>'+state+'</small>':'')
+ })).join('');
+ return head+'<details class="builds" '+(selectedVersion||os!=='전체'?'open':'')+'><summary>버전별 문제 비교 · 스토어 리뷰 '+reviews.length+'건</summary>'+
+ '<p>각 버전의 전체 리뷰 중 해당 주제를 언급한 건수와 비율이에요. <b>※</b>는 리뷰가 10건 미만인 버전이에요.</p>'+
+ '<div class="buildScroll"><table style="min-width:'+(108+columns.length*78)+'px"><thead><tr><th scope="col">게임 버전</th>'+columns.map(c=>'<th scope="col">'+esc(c.v)+(c.docs.length<10?'※':'')+'</th>').join('')+'</tr></thead><tbody>'+
+ row('전체 리뷰',c=>'<b>'+c.docs.length+'건</b>')+sources+body+'</tbody></table></div>'+
+ '<small>'+(os==='전체'?'Android와 iOS의 버전별 리뷰 수가 달라요. 플랫폼을 선택하면 같은 스토어에서 비교할 수 있어요.':'직전은 리뷰가 있는 바로 이전 버전이에요. 직전 0건은 새로 발생했다는 뜻이 아니에요.')+' 리뷰 비율은 실제 이용자의 문제 발생률과 다릅니다. 커뮤니티는 비교에서 제외했어요.</small></details>'+
+ (selectedVersion?'<p><b>'+esc(selectedVersion)+'</b> · 아래 통계는 선택한 스토어 리뷰만 포함해요.</p>':'')
+}
 function drawLive(){
  const f=feed,os=['전체','Android','iOS'][stores.indexOf($('source').value)];
  if(!f){$('view').innerHTML='<article>'+(feedError?'의견을 불러오지 못했어요. <button onclick="location.reload()">다시 시도</button>':'유저 의견을 불러오는 중…')+'</article>';return}
- const normal=f.docs.map(reconcile).filter(d=>os==='전체'||d.src===os);
- const threads=os==='전체'?cafeThreads(f):[];
+ const scoped=f.docs.map(reconcile).filter(d=>os==='전체'||d.src===os);
+ const reviews=scoped.filter(d=>['Android','iOS'].includes(d.src));
+ const comparison=versionReport(reviews,os);
+ const normal=selectedVersion?reviews.filter(d=>reviewVersion(d)===selectedVersion):scoped;
+ const integrated=os==='전체'&&!selectedVersion;
+ const threads=integrated?cafeThreads(f):[];
  const docs=normal.concat(threads);
  const errors=Object.entries(f.status).filter(([,v])=>v!=='ok').map(([k])=>esc(k));
  $('view').innerHTML='<small>최근 30일 · '+esc(f.checked.slice(0,16).replace('T',' '))+' 기준</small>'+
  (feedError||Date.now()-Date.parse(f.checked)>36*3600000?'<p>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</p>':'')+
- problemReport(os,docs,os==='전체'?memberStats:null)+
- '<details class="deep"><summary>'+ (os==='전체'?'스토어 리뷰와 커뮤니티 글':os+' 리뷰')+' '+normal.length+'건 보기</summary>'+normal.map(liveProof).join('')+'</details>'+
+ comparison+problemReport(integrated?os:'스토어',docs,integrated?memberStats:null)+
+ '<details class="deep"><summary>'+ (integrated?'스토어 리뷰와 커뮤니티 글':os==='전체'?'스토어 리뷰':os+' 리뷰')+' '+normal.length+'건 보기</summary>'+normal.map(liveProof).join('')+'</details>'+
  (threads.length?'<details class="deep"><summary>공개 카페 본문 '+threads.length+'건과 댓글 '+threads.reduce((n,t)=>n+t.comments.length,0)+'건</summary>'+threads.map(t=>cafeProof(t)).join('')+'</details>':'')+
- (os==='전체'&&errors.length?'<small>수집 제외 · '+errors.join(', ')+'</small>':'')
+ (integrated&&errors.length?'<small>수집 제외 · '+errors.join(', ')+'</small>':'')
 }

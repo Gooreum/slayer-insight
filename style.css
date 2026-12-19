@@ -73,3 +73,16 @@ main:has(.takeaway){max-width:1040px}
 .distribution>details{padding:10px 0;color:#10665e}
 .volumeRow>.volume{grid-row:1;grid-column:2}
 @media(max-width:650px){.volumeRow>.volume{grid-row:2;grid-column:1/-1}.volumeRow{padding:12px 0}}
+.versionSelect{display:flex;align-items:center;gap:14px;margin:12px 0;color:#183249;font-weight:650}
+.versionSelect select{flex:1;max-width:300px;min-width:0}
+.builds{background:white;border:1px solid #dbe4ed;padding:12px;border-radius:12px;margin-bottom:12px}
+.builds summary{color:#07665e;font-weight:700}
+.builds p{margin:12px 0;font-size:14px}
+.buildScroll{overflow:auto;max-height:420px;margin-bottom:12px}
+.buildScroll table{border-spacing:0;font-size:13px}
+.buildScroll :is(th,td){padding:8px 3px;border-bottom:1px solid #e2e8ef}
+.buildScroll th:first-child{position:sticky;left:0;text-align:left;width:108px;background:#f5f8fa}
+.buildScroll thead th{position:sticky;top:0;background:#e5eef4;z-index:1;overflow-wrap:anywhere}
+.buildScroll thead th:first-child{z-index:2}
+.buildScroll .selectedBuild{background:#e2f8f1}
+.buildScroll small{font-size:12px}

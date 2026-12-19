@@ -121,3 +121,11 @@ assert(run("problemReport('iOS',[],null)").includes('없어요.'));
 
 const home=fs.readFileSync('index.html','utf8');
 assert(!/핵심 요약|지난 분석|기존 분석|실험|개선 아이디어|개선안|확인할 지표|go\(/.test(home+report+nodes.view.innerHTML));
+ctx.liveFixture.cafe.threads[0].comments[0].url=naverDoc.url;
+ctx.liveFixture.docs[0].version='700.1.0';
+run("feed=validateFeed(liveFixture);switchOS(0);selectedVersion='700.1.0';drawLive()");
+assert(!nodes.view.innerHTML.includes('터치 불편')&&nodes.view.innerHTML.includes('스토어 리뷰 1건 보기'));
+run("switchOS(2)");
+assert.equal(run('selectedVersion'),'');
+run("switchOS(0);selectedVersion='버전 미상';drawLive()");
+assert(nodes.view.innerHTML.includes('스토어 리뷰 1건 보기')&&!nodes.view.innerHTML.includes('회원 카페'));
