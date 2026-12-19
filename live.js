@@ -1,18 +1,17 @@
-const feedUrl='https://raw.githubusercontent.com/Gooreum/slayer-insight/brief-feed/live.json';
+const feedUrl='https://raw.githubusercontent.com/Gooreum/slayer-insight/brief-feed/report.json';
 const workflow='https://github.com/Gooreum/slayer-insight/actions';
 let feed,feedError=false;
 function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
 function validateFeed(f){
  const hosts={'Android':'play.google.com',iOS:'apps.apple.com','디시인사이드':'gall.dcinside.com',Reddit:'www.reddit.com'};
- if(!f.isolated||!Number.isFinite(Date.parse(f.checked))||!Number.isFinite(Date.parse(f.analyzed))||!/^\d+$/.test(f.run)||!f.status||f.issues.length!==3)throw Error('metadata');
+ if(!Number.isFinite(Date.parse(f.checked))||!Number.isFinite(Date.parse(f.analyzed))||!/^\d+$/.test(f.run)||!f.status||!f.docs.length||!f.audit||!f.counts)throw Error('metadata');
  for(const d of f.docs){
   const u=new URL(d.url);
   if(!d.excerpt||u.protocol!=='https:'||u.hostname!==hosts[d.src]||!(Date.parse(d.date)<=Date.parse(f.checked)+60000&&Date.parse(d.date)>=Date.parse(f.checked)-30*day))throw Error('source')
  }
- for(const area of ['Android','iOS','커뮤니티']){
-  const a=f.issues.find(x=>x.area===area),d=f.docs[a.id];
-  if(!d||area!==(d.star?d.src:'커뮤니티')||!['problem','fact','check','action','metric'].every(k=>typeof a[k]==='string'&&a[k].trim()))throw Error('case')
- }
+ if(new Set(f.docs.map(d=>d.key)).size!==f.docs.length)throw Error('duplicate');
+ for(const d of f.docs)if(!d.key||!Array.isArray(d.codes)||!d.codes.length||!d.codes.every(k=>Object.hasOwn(plans,k)))throw Error('coverage');
+ for(const s of Object.keys(hosts))if(f.counts[s]!==f.docs.filter(d=>d.src===s).length)throw Error('count');
  return f
 }
 async function loadLive(){
@@ -20,47 +19,68 @@ async function loadLive(){
   const r=await fetch(feedUrl,{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw Error('fetch');
   feed=validateFeed(await r.json());
-  try{localStorage.setItem('brief7',JSON.stringify(feed))}catch{}
+  try{localStorage.setItem('brief11',JSON.stringify(feed))}catch{}
  }catch{
   feedError=true;
-  try{feed=validateFeed(JSON.parse(localStorage.getItem('brief7')))}catch{}
+  try{feed=validateFeed(JSON.parse(localStorage.getItem('brief11')))}catch{}
  }
  if(page===7)drawLive()
 }
 function liveProof(d){
  return '<section class=proof><div class=row><small>'+esc(d.src)+' · '+esc(d.date.slice(0,10))+(d.star?' · ★ '+esc(d.star)+' · '+esc(d.version||'버전 미상'):' · OS 미확인')+'</small><a target=_blank rel=noopener href="'+esc(d.url)+'">원문 ↗</a></div><blockquote>'+esc(d.excerpt)+'</blockquote></section>'
 }
-function reviewProposal(a,d){
- const body=d.excerpt;
- const question=/[?？]/.test(body);
- const result={...a, fact:question?'사용자가 아래와 같이 질문했습니다.':a.fact};
- const guide=(problem,check,action,metric)=>({...result,problem,check,action,metric,guide:true});
- if(/update all the time|계속 업데이트|업데이트 반복/i.test(body))
-  return guide('업데이트가 반복돼 플레이하기 어렵다는 제보','같은 빌드에서 업데이트 화면이 다시 뜨는지 재현하고, 실행부터 첫 전투까지 걸린 시간을 비교합니다.','이미 받은 파일은 다시 받지 않도록 검증하고, 남은 용량과 재시도 상태를 표시합니다.','동일 빌드에서 업데이트 화면이 두 번 이상 뜬 세션 비율');
- if(/온라인\s*방치/.test(body)&&question)
-  return guide('온라인 방치가 꼭 필요한지 묻는 이용자','온라인과 오프라인에서 얻는 보상, 누적 상한, 화면 내 안내를 대조합니다.','오프라인 보상 화면에 두 방식의 차이와 누적 한도를 함께 표시하는 실험을 합니다.','안내 노출 후 같은 주제로 문의한 이용자 비율');
- if(/스킵/.test(body)&&/작아|작고|작음/.test(body))
-  return guide(a.problem,'기기 크기별로 첫 터치가 버튼 영역을 벗어나는지 재현합니다.',a.action+' · 시각 크기와 터치 영역을 각각 조정해 비교합니다.','첫 터치 후 2초 안에 같은 버튼을 다시 누른 세션 비율');
- return result
+const plans={
+ A:['업데이트가 플레이를 가로막음',3,'같은 빌드에서 패치가 반복되는지 확인하고 다운로드 재개와 남은 용량 표시를 시험합니다.','패치 시작 후 첫 전투 진입률'],
+ B:['로그인·계정 이용 불편',3,'로그인 수단별 실패 단계를 찾고 기존 계정 복구 경로를 첫 화면에 표시합니다.','기존 캐릭터 복구 성공률'],
+ C:['멈춤·종료·로딩 지연',3,'빌드와 기기별로 마지막 정상 화면을 대조해 재현한 뒤 해당 구간에 재시도와 상태 복구를 적용합니다.','무응답 또는 비정상 종료 세션 비율'],
+ D:['조작·화면 가독성 불편',2,'불편이 언급된 화면에서 작은 버튼의 터치 영역과 명멸 효과를 각각 점검하고 변경 전후를 비교합니다.','반복 터치율과 화면 관련 문의율'],
+ E:['재화·보상 부족',2,'재화 부족으로 행동을 중단한 시점에 다음 획득처와 예상 보상을 안내합니다.','부족 안내 후 해당 행동 재시도율'],
+ F:['성장 정체·스테이지 난이도',2,'반복 실패 구간을 찾고 시간 초과와 전투력 부족을 구분한 뒤 다음 강화 목표를 제안합니다.','반복 실패자의 다음 날 통과율'],
+ G:['뽑기·강화 확률 불신',2,'표시 확률과 지급 로그를 대조하고 시도 기록과 보장 조건을 한 화면에 제공합니다.','시도 1천 건당 확률 관련 문의'],
+ H:['과금 부담',2,'구매 제안 시 무료 획득 경로와 필요한 플레이 조건을 함께 보여줍니다.','구매창 종료 직후 게임 이탈률'],
+ I:['결제·환불·상품 지급 문제',3,'주문과 지급 상태를 대조하고 미지급 확인 및 복구 신청 경로를 제공합니다.','미해결 주문 비율'],
+ J:['광고 시청 부담·보상 오류',2,'시청 중단과 보상 실패를 구분하고 완료된 광고에는 재시청 없이 보상을 복구합니다.','광고 완료 후 보상 누락률'],
+ K:['광고와 실제 플레이의 차이',2,'유입 광고별 첫 플레이를 대조하고 실제 전투 장면을 담은 소재와 비교합니다.','광고별 첫 세션 이탈률'],
+ L:['오프라인 플레이와 방치 보상',1,'온라인 유지가 필요한 활동과 인터넷 연결 필요 여부와 오프라인 누적 한도를 보상 화면에서 비교해 보여줍니다.','보상 수령 후 같은 주제의 문의율'],
+ M:['장비 선택·해금·다음 목표 질문',1,'자주 묻는 장비와 해금 조건을 진행도에 맞춰 표시하고 필요한 재료의 획득처를 연결합니다.','안내 후 다음 목표 달성률'],
+ N:['콘텐츠·이벤트·기능 요청',1,'요청 대상을 다시 나눠 상위 기능의 미리보기를 소규모로 공개하고 참여 의향을 확인합니다.','기능별 미리보기 참여율'],
+ O:['번역·언어 지원 부족',1,'해당 언어의 누락 문구부터 보완하고 실제 화면에서 잘림을 검수합니다.','언어별 번역 오류 제보율'],
+ P:['기타 불편 · 개별 검토'],Q:['긍정·칭찬'],R:['중립·정보 부족']
+};
+function rankIssues(docs){
+ return Object.entries(plans).filter(([,v])=>v[1]).map(([k,[title,w,action,metric]])=>{
+  const refs=docs.filter(d=>d.codes.includes(k)),n=refs.length,low=refs.filter(d=>d.star===1||d.star===2).length;
+  return {k,title,w,action,metric,refs,n,low,score:n*w+low}
+ }).filter(x=>x.n).sort((a,b)=>b.score-a.score||b.n-a.n||a.k.localeCompare(b.k))
 }
+function issuePanel(g,i,total){
+ const split=Object.keys(feed.counts).map(s=>[s,g.refs.filter(r=>r.src===s).length]).filter(x=>x[1]);
+ const share=(100*g.n/total).toFixed(1);
+ const both=['Android','iOS'].every(os=>g.refs.some(d=>d.src===os));
+ return '<details class=issue><summary><div class=row><b>'+(i+1)+'위　'+g.title+'</b><strong>'+g.n+'건 · '+share+'%</strong></div><div class=track><div style="width:'+share+'%"></div></div><small>'+(both?'두 OS 공통 언급　':'')+split.map(([s,n])=>esc(s)+' '+n+'/'+feed.counts[s]+'건').join('　')+'　·　'+g.score+'점</small></summary>'+
+ '<p>언급 '+g.n+'건 × 영향도 '+g.w+' + 저평점 '+g.low+'건 = '+g.score+'점</p><div class=proposal><h3>개선 실험</h3>'+g.action+'<h3>확인할 지표</h3>'+g.metric+'</div><h3>근거 '+g.n+'건</h3>'+g.refs.map(liveProof).join('')+'</details>'
+}
+let orderByCount=false;
+function setRanking(byCount){orderByCount=byCount;drawLive()}
 function drawLive(){
  const f=feed,os=['전체','Android','iOS'][stores.indexOf($('source').value)];
- if(!f&&feedError){
-  drawBrief();
-  $('view').innerHTML='<div class=uncertain>자동 분석본에 연결하지 못해 2026년 12월 20일 고정 자료를 표시합니다. <a href="'+workflow+'">실행 내역 ↗</a></div>'+$('view').innerHTML;
-  return
- }
- if(!f){
-  $('view').innerHTML='<article>최근 분석을 불러오는 중…</article>';return
- }
- const visible=f.issues.filter(a=>os==='전체'||a.area===os).map(a=>reviewProposal(a,f.docs[a.id]));
- const docs=f.docs.filter(d=>os==='전체'||d.src===os);
- const failures=Object.entries(f.status).filter(([,v])=>v!=='ok').map(([k,v])=>esc(k)+' ('+esc(v)+')');
+ if(!f){$('view').innerHTML='<article>'+(feedError?'최근 보고서를 불러오지 못했습니다. <button onclick="go(6)">기존 분석 보기</button>':'전체 분석 결과를 불러오는 중…')+'</article>';return}
+ const docs=f.docs.map(reconcile).filter(d=>os==='전체'||d.src===os);
+ const ranked=rankIssues(docs),repeated=ranked.filter(g=>g.n>=2),single=ranked.filter(g=>g.n===1);
+ if(orderByCount)repeated.sort((a,b)=>b.n-a.n||b.score-a.score);
  const stamp=s=>esc(s.slice(0,16).replace('T',' '));
- $('view').innerHTML='<article class="hero heads"><small>자동 브리핑　/　'+esc(f.model)+'</small><h2>'+esc(visible[0].problem)+'</h2><p>수집 '+stamp(f.checked)+' KST<br>AI 분석 '+stamp(f.analyzed)+' KST</p><div class=row><span>'+['Android','iOS','디시인사이드','Reddit'].map(s=>s+' '+esc(f.counts?.[s]??0)+'건').join('　')+'</span><a style="color:white" href="'+workflow+'/runs/'+esc(f.run)+'" target=_blank rel=noopener>실행 기록 ↗</a></div></article>'+
- (feedError||Date.now()-Date.parse(f.checked)>36*3600000?'<div class=uncertain>최신 수집 여부를 확인할 수 없어 마지막 저장본을 표시합니다.</div>':'')+
- (failures.length?'<div class=uncertain>수집 오류 · '+failures.join(', ')+'</div>':'')+
- '<p>최근 30일 수집분에서 '+f.docs.length+'건을 추려 '+f.issues.length+'건을 개별 분석했습니다. 스토어별 최신 저평점(1–2점)과 커뮤니티 최신 글을 우선합니다. 커뮤니티는 전체에서 확인할 수 있습니다. 다른 탭은 2026년 12월 20일 고정 자료입니다.</p>'+
- visible.map(a=>'<article class=liveCard><span class=chip>'+esc(a.area)+'</span><h2>'+esc(a.problem)+'</h2><p>'+esc(a.fact)+'</p>'+liveProof(f.docs[a.id])+'<div class=proposal><small>'+(a.guide?'원문 키워드 기반 검토안 · AI 초안 보완':'AI 제안 · 검증 필요')+'</small><h3>확인할 내용</h3>'+esc(a.check)+'<h3>개선안</h3>'+esc(a.action)+'<h3>효과 지표</h3>'+esc(a.metric)+'</div><details><summary>AI 분석 제목과 개선안 초안</summary><p>'+esc(f.issues.find(x=>x.id===a.id).problem)+'</p>'+esc(f.issues.find(x=>x.id===a.id).action)+'</details></article>').join('')+
- '<article><details><summary>수집 후보 '+docs.length+'건 · 앞부분 발췌</summary>'+docs.map(liveProof).join('')+'</details><p>매일 07:17 KST 수집 예정 · 내용이 바뀌면 재분석합니다. 그룹별 한 건씩 최대 350자를 입력하며 근거 링크와 발췌는 서버가 연결합니다. AI 해석과 개선안은 검증이 필요합니다.</p></article>'
+ const errors=Object.entries(f.status).filter(([,v])=>v!=='ok').map(([k,v])=>esc(k)+' ('+esc(v)+')');
+ const summary=repeated[0];
+ const coverage=Object.entries(f.counts).map(([s,n])=>esc(s)+' '+n+'건').join('　');
+ const audit=Object.entries(f.audit).sort().map(([m,a])=>'<section class=row><b>'+esc(m.toUpperCase())+'</b><small>조회 '+esc(a.total)+' · 기간 이전 '+esc(a.older)+' · 최근 '+esc(a.recent)+' · 짧은 글 '+esc(a.short)+'</small></section>').join('');
+ $('view').innerHTML='<article class="hero heads"><small>최근 30일　/　'+os+'　·　AI 분류 '+docs.length+' / '+docs.length+'건</small><h2>'+(summary?summary.title+' · '+summary.n+'건':'두 번 이상 언급된 주제가 없습니다')+'</h2><p>반복 주제 '+repeated.length+'개　·　단일 제보 '+single.length+'개<br>전체 수집 '+coverage+'</p><div class=row><span>수집 '+stamp(f.checked)+'　·　집계 '+stamp(f.analyzed)+' KST</span><a style="color:white" target=_blank rel=noopener href="'+workflow+'/runs/'+esc(f.run)+'">실행 기록 ↗</a></div></article>'+
+ (feedError||Date.now()-Date.parse(f.checked)>36*3600000?'<div class=uncertain>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</div>':'')+
+ (errors.length?'<p>수집 오류 · '+errors.join(', ')+'</p>':'')+
+ '<article class=liveCard><h2>반복 문제와 요청</h2><p>선택한 글 '+docs.length+'건 기준입니다. 같은 주제가 양쪽 스토어에서 나와도 원인이 같은지는 별도 확인이 필요합니다.</p><details><summary>우선순위와 AI 분류 기준</summary><p>언급 글 수 × 영향도 + 1–2점 글 수. 접속·결제 장애 등은 3, 진행·조작 불편은 2, 안내·기능 요청은 1을 적용했습니다. 동점은 언급 수 순입니다. 단일 제보는 따로 표시합니다.</p><p>'+esc(f.model)+'이 원문별로 복수 주제를 분류합니다. 이 중 '+docs.filter(d=>d.initial).length+'건은 발췌 검토 또는 언어 표현 확인 후 조정했습니다. 전체 분류 내역에서 전후를 확인할 수 있습니다. 한 글은 같은 주제에 한 번만 집계하며 비율 합이 100%를 넘을 수 있습니다. 질문도 포함해 장애 발생률과는 다릅니다. 개선 실험과 지표는 주제별로 미리 작성한 제안입니다.</p></details>'+
+ '<div class=ordering><button onclick="setRanking(false)" aria-pressed="'+!orderByCount+'">우선순위순</button><button onclick="setRanking(true)" aria-pressed="'+orderByCount+'">빈도순</button></div>'+
+ (repeated.map((g,i)=>issuePanel(g,i,docs.length)).join('')||'<p>반복 사례 없음</p>')+'</article>'+
+ '<article class=liveCard><details><summary>단일 제보 '+single.length+'개 · 별도 검토</summary>'+single.map((g,i)=>issuePanel(g,i,docs.length)).join('')+'</details>'+
+ '<details><summary>분류 내역 전체 '+docs.length+'건 · 원문 링크</summary>'+docs.map(d=>'<div class=proof><b>'+d.codes.map(k=>plans[k][0]).join(' / ')+'</b>'+(d.initial?'<p>'+d.reason+' · AI 최초 분류 '+d.initial.map(k=>plans[k][0]).join(' / ')+'</p>':'')+liveProof(d)+'</div>').join('')+'</details>'+
+ '<details><summary>iOS 수집 내역 · '+f.counts.iOS+'건</summary><p>App Store 공개 글의 작성·수정 시각 기준입니다. 별점만 있는 평가는 포함하지 않습니다. 최근 건수는 ID 중복 제거 전이며 6자 미만 글도 포함합니다.</p>'+audit+'</details>'+
+ '<details><summary>자동 갱신 범위와 한계</summary><p>매일 07:17 KST 예정. App Store 16개 지역 최대 10페이지, Google Play 8개 지역 최신 100건씩, 디시인사이드 목록 첫 페이지, Reddit RSS 최신 25건을 조회합니다. 공개 피드에 없는 글은 집계되지 않습니다.</p><p>동일 ID는 한 번만 처리합니다. 긴 글은 나눠 끝까지 분류합니다. 이번 실행에서 '+esc(f.fresh)+'건을 새로 분석하고 '+(f.docs.length-f.fresh)+'건은 내용이 같은 이전 결과를 사용했습니다. 화면에는 앞 105자까지 표시합니다. 다른 탭은 2026년 12월 20일 고정 표본입니다.</p></details></article>'
 }

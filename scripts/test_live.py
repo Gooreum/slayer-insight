@@ -17,18 +17,23 @@ class Checks(unittest.TestCase):
   self.assertNotIn('010',next(iter(live.rows.values()))['body'])
  @patch('live.requests.post')
  def test_isolated(self,post):
-  docs=[dict(src=s,star=n,body=t) for s,n,t in [('Android',5,'oneAAA'),('Android',1,'twoBBB'),('iOS',2,'threeCCC'),('디시인사이드',None,'fourDDD')]]
-  post.return_value.json.return_value={'response':json.dumps(dict.fromkeys(['problem','fact','check','action','metric'],'점검')|{'id':'999'})}
-  cases=live.analyze(docs)
-  self.assertEqual([a['id'] for a in cases],[1,2,3])
-  for call,case in zip(post.call_args_list,cases):
+  docs=[dict(url=str(i),body=t) for i,t in enumerate(['oneAAA','twoBBB','threeCCC','fourDDD'])]
+  post.return_value.json.return_value={'response':'["A","A","C"]'}
+  self.assertEqual(live.analyze(docs),4)
+  for call,doc in zip(post.call_args_list,docs):
    prompt=call.kwargs['json']['prompt']
-   self.assertEqual([i for i,d in enumerate(docs) if d['body'] in prompt],[case['id']])
+   self.assertEqual([d['excerpt'] for d in docs if d['excerpt'] in prompt],[doc['excerpt']])
+   self.assertEqual(doc['codes'],['A','C'])
  @patch('live.requests.post')
  def test_incomplete_output(self,post):
-  post.return_value.json.return_value={'response':'{"id":"99"}'}
-  with self.assertRaises(ValueError):
-   live.analyze([dict(src='Android',star=1,body='오류')])
+  post.return_value.json.return_value={'response':'["Z"]'}
+  with self.assertRaises(ValueError):live.analyze([dict(url='x',body='오류')])
+ @patch('live.classify',return_value=['Q'])
+ def test_chunks(self,fn):
+  docs=[dict(body='a'*3200,url='x')]
+  live.analyze(docs)
+  self.assertEqual(sum(len(c.args[0]) for c in fn.call_args_list),3200)
+  self.assertEqual(live.analyze([dict(body='a'*3200,url='x')],{'docs':docs}),0)
  @patch('live.stores')
  @patch('live.dc')
  @patch('live.reddit')

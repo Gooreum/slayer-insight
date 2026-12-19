@@ -33,3 +33,5 @@ blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #96b5cd;color:#5
 #platforms button{flex:1;background:transparent;border:0;color:#41576c;padding:10px 4px;border-radius:9px;font-weight:700}
 #platforms button[aria-pressed=true]{color:white;background:#126c64}
 .liveCard{margin:16px 0;overflow-wrap:anywhere}.liveCard .chip{color:#08685c;background:#def4ef}
+.issue{padding:16px 0;border-top:1px solid #d9e2ea}.issue summary{display:block;cursor:pointer}.issue summary b{font-size:17px}.issue summary strong{color:#096d63;font-size:17px}.issue summary:after{content:'근거와 개선안 보기 ＋';display:block;color:#116e68;font-size:13px;margin-top:6px}.issue[open]>summary:after{content:'접기 －'}.track{background:#e8eff1;border-radius:8px;margin:10px 0;overflow:hidden}.track div{background:#15867b;height:7px;border-radius:8px}
+.ordering{display:flex;gap:8px;margin:16px 0}.ordering button[aria-pressed=true]{background:#126c64;color:white}.ordering button[aria-pressed=false]{background:#edf3f5;color:#36536a}
