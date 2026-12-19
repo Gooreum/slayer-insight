@@ -93,7 +93,15 @@ def analyze(docs):
   else:raise ValueError('Invalid model output '+area)
  return results
 if __name__=='__main__':
- docs,counts=collect()
+ import sys
+ cache=Path(os.environ['RUNNER_TEMP'])/'input.json'
+ if sys.argv[1:]==['collect']:
+  docs,counts=collect()
+  cache.write_text(json.dumps([docs,counts,status,now.isoformat()]))
+  sys.exit()
+ docs,counts,status,stamp=json.loads(cache.read_text())
+ now=datetime.fromisoformat(stamp)
+ cache.unlink()
  dest=Path('out/live.json')
  fingerprint=hashlib.sha256((model+json.dumps(docs)+Path(__file__).read_text()).encode()).hexdigest()
  old=json.loads(dest.read_text()) if dest.exists() else {}

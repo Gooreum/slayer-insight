@@ -24,8 +24,9 @@ jobs:
             git show FETCH_HEAD:live.json > out/live.json
           fi
           pip install google-play-scraper==1.2.7 beautifulsoup4==4.13.4 requests
+          TZ=UTC python scripts/live.py collect
           docker run -d --name llm -p 127.0.0.1:11434:11434 ollama/ollama:0.12.3
-          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:11434/
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:11434/
           docker exec llm ollama pull qwen3:4b-instruct > /tmp/pull.log 2>&1 || { tail -c 350 /tmp/pull.log; exit 1; }
           TZ=UTC python scripts/live.py
       - uses: actions/upload-artifact@v4
