@@ -93,3 +93,6 @@ run('switchOS(1)');assert(!nodes.view.innerHTML.includes('터치 불편'));
 ctx.liveFixture.cafe.threads[0].comments[0].url='https://example.com';
 assert.throws(()=>run('validateFeed(liveFixture)'));
 console.log('Cafe thread deduplication, official separation and public link checks passed');
+assert.equal(run("cafeSignal({excerpt:'숙제좀 줄여라',codes:['O']}).codes[0]"),'T');
+assert.equal(run("cafeSignal({excerpt:'한글인데 어렵네용',codes:['O']}).codes[0]"),'U');
+assert.equal(run("cafeSignal({excerpt:'오우',codes:['O']}).codes[0]"),'R');
