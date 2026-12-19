@@ -79,3 +79,5 @@ ctx.liveFixture.issues[0].id=0;
 ctx.liveFixture.docs[0].url='javascript:alert(1)';
 assert.throws(()=>run('validateFeed(liveFixture)'));
 console.log('Live source validation, escaping and OS filtering passed');
+assert(run("reviewProposal({fact:'단정'},{excerpt:'온라인방치 필수임?'}).fact.includes('질문')"));
+assert(run("reviewProposal({},{excerpt:'update all the time?'}).guide"));
