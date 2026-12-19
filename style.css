@@ -9,3 +9,10 @@
 .sim{background:#fff1d5;color:#84530a}#view{margin:16px 0}nav{gap:4px}
 blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #96b5cd;color:#567;overflow-wrap:anywhere}
 @media(max-width:760px){.cards{grid-template-columns:1fr 1fr;gap:7px}.cards article{padding:10px}.cards strong{font-size:21px}.cards .row{gap:2px;font-size:12px}nav{display:grid;grid-template-columns:repeat(3,1fr)}.filters select{flex:1 1 40%;width:46%}.hero{padding:18px}.hero h2{font-size:21px}}
+.chart{height:140px;display:flex;align-items:flex-end;gap:2px;margin:18px 0 6px;border-bottom:1px solid #dedede}
+.column{flex:1;border:0;padding:0;min-height:1px;min-width:0;border-radius:3px 3px 0 0}
+.column:hover,.column:focus{outline:2px solid #225}
+.periods{grid-template-columns:repeat(3,minmax(0,1fr))}
+.periods button{padding:16px;text-align:left}
+.periods strong,.periods small{display:block}
+@media(max-width:720px){.periods button{padding:8px}.periods small{font-size:12px}.periods strong{font-size:17px}.chart{gap:1px}}

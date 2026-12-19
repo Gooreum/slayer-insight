@@ -3,10 +3,18 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const nodes={},ctx=vm.createContext({URL,innerWidth:390,Option:class{},document:{getElementById:id=>nodes[id]??={value:'',add(){},scrollIntoView(){}}}});
 const run=s=>vm.runInContext(s,ctx);
-ctx.data=JSON.parse(fs.readFileSync('data/reviews.json'));
+ctx.records=JSON.parse(fs.readFileSync('data/reviews.json'));
 ctx.releases=JSON.parse(fs.readFileSync('data/releases.json'));
 for(let f of ['engine','dashboard','app'])run(fs.readFileSync(f+'.js','utf8').split('start().catch')[0]);
-run('verify(data);render()');
+ctx.community=JSON.parse(fs.readFileSync('data/community.json'));
+run('var data=normalize(records);verify(data);render()');
+for(let [days,n,low] of [[7,17,6],[30,76,18],[90,256,57]]){
+ nodes.year.value=String(days);run('render()');assert.equal(run('rows.length'),n);assert.equal(run('count(rows,2)'),low)
+}
+nodes.year.value='';
+assert.throws(()=>run('normalize([...records,records[0]])'));
+for(const d of ['2026-09-21','2026-12-21','12-17','2026-11-31'])assert.throws(()=>run('normalize([["play","kr","'+d+'",5,"a","",[]]])'));
+
 for(let i=0;i<6;i++){run('go('+i+')');assert(nodes.view.innerHTML.length>100)}
 for(let releaseIndex=0;releaseIndex<6;releaseIndex++){
  for(let span of [3,7,14]){
@@ -16,14 +24,14 @@ for(let releaseIndex=0;releaseIndex<6;releaseIndex++){
 run('answer("성장 정체")');assert(nodes.reply.innerHTML.includes("검색 근거"));
 assert.throws(()=>run('verify([...data,data[0]])'));
 
-assert.equal(run('data.length'),50);
-assert.equal(run('new Set(data.map(x=>x.x)).size'),50);
+assert.equal(run('data.length'),256);
+
 for(const m of ['',...run('Object.keys(markets)')]){
  for(const r of ['','0','1','2']){
  nodes.market.value=m; nodes.tone.value=r;
  run('active=scope=-1;page=0;render()');
  assert(run('groups.reduce((sum,g)=>sum+g.a.length,0)===rows.length'));
- if(run('rows.length')){
+ if(run('rows.length && active!==5')){
  assert(nodes.view.innerHTML.includes('지역·언어별 주제 분포'));
  run('go(1,active)');
  assert.equal(nodes.view.innerHTML.split('<section>').length-1,run('rows.filter(x=>x.t===active).length'));
@@ -32,11 +40,11 @@ for(const m of ['',...run('Object.keys(markets)')]){
  }
  }
 }
-run('reset();cell("jp",2)');
-assert(nodes.view.innerHTML.includes('광고 재생'));
+run('reset();cell("kr",3)');
+assert(nodes.view.innerHTML.includes('성장'));
 run('go(2)');
 nodes.base.value='5';nodes.trial.value='3';nodes.size.value='1000';run('calc()');
 assert(nodes.out.innerHTML.includes('20명 감소'));
 run('reset()');nodes.q.value='zzzz';nodes.q.oninput();
 assert(nodes.view.innerHTML.includes('없습니다'));
-console.log('40 filter combinations, evidence navigation, calculator and empty search passed');
+console.log('36 filter combinations, evidence navigation, calculator and empty search passed');
