@@ -48,7 +48,7 @@ const reviewed={
  "78902474f4cf21fe3e7d0c1b4e08d97e348202832fb6fe9b911ef420e0ed0e1a": "P"
 };
 function reconcile(d){
- const edit=reviewed[d.key];
+ const edit=({"33b3f67bebfdeb55379d79c927df82e1aaf5ebe43608a7a4d60e8aadd5273d59":"R","6dc1d7b2260ec41da6e8bea95ef77730db799a6fb26f70b2c859989c77d5e569":"T","7eefe394098609329081a91d384e3479f75a836a8dd5c8c3c9118a71db94e1de":"T"})[d.key]||reviewed[d.key];
  if(typeof edit==='string')return {...d,initial:d.codes,codes:[...edit],reason:'발췌 대조'};
  // A non-English review is not evidence of a translation issue.
  if(d.codes.includes('O')&&!/번역|언어|한글|locali[sz]|translat|language|english|翻訳|語|翻譯|tradu|sprache|idioma|язык|перевод/i.test(d.excerpt)){
