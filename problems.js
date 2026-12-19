@@ -58,11 +58,11 @@ function problemReport(os,docs,m){
   return '<article class="liveCard topic" id="topic-'+r.k+'"><div class="row"><h2>'+label+'</h2><strong>'+r.n+'건</strong></div>'+
   bar(r,r.n)+'<div class="origins">'+legend(r.counts)+'</div>'+
   (boards.length?'<small>카페 합계 '+(r.counts[4]+r.counts[5])+'건　'+boards.join(' / ')+'</small>':'')+
-  '<p>'+description+'</p>'+
+  (cafeSummary(m,r.k)||'<p>'+description+'</p>')+
   (r.refs.length?'<details><summary>분류 근거 · 공개 원문 '+r.refs.length+'건</summary>'+r.refs.map(liveProof).join('')+'</details>':'')+
   '<a class="backtop" href="#distribution">통계로 돌아가기 ↑</a></article>'
  }
  return '<div id="distribution">'+figures+summary+'</div>'+
- (m?'<small>회원 카페 '+esc(m.start)+' ~ '+esc(m.date)+' · 회원 전용 글은 근거를 대조한 뒤 익명 통계만 공개해요. 댓글은 본문과 별도로 분류했어요. 공지 본문은 제외하고 댓글만 포함했어요.</small>':os==='전체'?'<p>회원 카페 집계를 불러오지 못해 공개 자료만 보여줘요.</p>':'')+
+ (m?'<small>회원 카페 '+esc(m.start)+' ~ '+esc(m.date)+' · 회원 전용 글은 근거를 대조한 뒤 익명으로 요약해요. 주제별 건수에는 질문과 건의도 포함돼요. 댓글은 본문과 별도로 분류했어요. 공지 본문은 제외하고 댓글만 포함했어요.</small>':os==='전체'?'<p>회원 카페 집계를 불러오지 못해 공개 자료만 보여줘요.</p>':'')+
  rows.map(card).join('')
 }

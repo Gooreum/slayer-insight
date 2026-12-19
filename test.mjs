@@ -26,3 +26,10 @@ assert.equal(run('recentStores(annual,365,"전체").length'),ctx.f.year.docs.len
 run('reviewDays=30;drawLive()')
 assert.ok(view.innerHTML.includes('카페 댓글'))
 console.log('OK')
+assert.equal((view.innerHTML.match(/class="cafeSummary"/g)||[]).length,Object.keys(m.summaries).length)
+for(const patch of [{reason:'https://example.com'},{examples:[]},{examples:[{source:'글',kind:'질문',text:'테스트를 위한 예시 문장입니다.'}]}]){
+ ctx.patch=patch
+ assert.throws(()=>run('checkMembers({...m,summaries:{...m.summaries,H:{...m.summaries.H,...patch}}})'))
+}
+run('reviewDays=365;drawLive()')
+assert.ok(!view.innerHTML.includes('cafeSummary'))

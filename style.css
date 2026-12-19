@@ -86,3 +86,11 @@ main:has(.takeaway){max-width:1040px}
 .buildScroll thead th:first-child{z-index:2}
 .buildScroll .selectedBuild{background:#e2f8f1}
 .buildScroll small{font-size:12px}
+.topic .cafeSummary{background:#f3f8f8;border-radius:14px;margin:14px 0;padding:16px;overflow-wrap:anywhere}
+.cafeSummary h3{font-size:16px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cafeSummary h3 small{font-size:12px;font-weight:500;color:#49666b}
+.cafeSummary>div{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start;margin:10px 0;line-height:1.65}
+.cafeSummary>div b{font-size:12px;color:#075c54;background:#dcefeb;border-radius:6px;text-align:center;padding:3px 0}
+.topic .cafeSummary p{border-top:1px solid #cedfdf;margin:12px 0 0;padding-top:10px;color:#40566a;font-size:14px}
+.cafeSummary strong{font-size:14px!important;color:#173e4a!important;margin-right:6px}
+@media(max-width:520px){.topic .cafeSummary{padding:13px}.cafeSummary>div{display:block}.cafeSummary>div b{display:table;padding:2px 8px;margin-bottom:4px}}
