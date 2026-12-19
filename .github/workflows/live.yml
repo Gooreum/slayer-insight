@@ -1,21 +1,60 @@
 name: Live briefing
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 22 * * *'
   push:
     branches: [main]
     paths: ['scripts/live.py','.github/workflows/live.yml']
+concurrency: daily-briefing
 permissions:
   contents: read
-  models: read
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: pip install google-play-scraper==1.2.7 beautifulsoup4==4.13.4 requests
-      - run: TZ=UTC python scripts/live.py
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - run: |
+          mkdir out
+          if git ls-remote --exit-code origin refs/heads/brief-feed; then
+            git fetch --depth=1 origin brief-feed
+            git show FETCH_HEAD:live.json > out/live.json
+          fi
+          pip install google-play-scraper==1.2.7 beautifulsoup4==4.13.4 requests
+          docker run -d --name llm -p 127.0.0.1:11434:11434 ollama/ollama:0.12.3
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:11434/
+          docker exec llm ollama pull qwen3:4b-instruct > /tmp/pull.log 2>&1 || { tail -c 350 /tmp/pull.log; exit 1; }
+          TZ=UTC python scripts/live.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated
+          path: out/live.json
+          retention-days: 1
+  publish:
+    needs: refresh
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated
+          path: out
+      - run: |
+          cp out/live.json "$RUNNER_TEMP/report.json"
+          if git ls-remote --exit-code origin refs/heads/brief-feed; then
+            git fetch --depth=1 origin brief-feed
+            git switch -c brief-feed FETCH_HEAD
+          else
+            git switch --orphan brief-feed
+          fi
+          cp "$RUNNER_TEMP/report.json" live.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add live.json
+          git commit -m 'Refresh verified public briefing'
+          git push origin HEAD:brief-feed
