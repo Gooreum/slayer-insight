@@ -67,7 +67,7 @@ assert(nodes.out.innerHTML.includes('20명 감소'));
 run('reset()');nodes.q.value='zzzz';nodes.q.oninput();
 assert(nodes.view.innerHTML.includes('없습니다'));
 console.log('36 filter combinations, evidence navigation, calculator and empty search passed');
-ctx.liveFixture={checked:'2026-12-20T01:00+09:00',analyzed:'2026-12-20T01:10+09:00',run:'123',model:'test',status:{Reddit:'403'},docs:['play.google.com','apps.apple.com','gall.dcinside.com'].map((h,i)=>({src:['Android','iOS','디시인사이드'][i],star:i===2?null:1,date:'2026-12-19T04:00:00+09:00',url:'https://'+h,excerpt:'<img onerror=alert(1)>'})),issues:['Android','iOS','커뮤니티'].map((area,id)=>({area,id,problem:area+' 점검',fact:'관찰',check:'재현',action:'제안',metric:'지표'}))};
+ctx.liveFixture={isolated:true,checked:'2026-12-20T01:00+09:00',analyzed:'2026-12-20T01:10+09:00',run:'123',model:'test',status:{Reddit:'403'},docs:['play.google.com','apps.apple.com','gall.dcinside.com'].map((h,i)=>({src:['Android','iOS','디시인사이드'][i],star:i===2?null:1,date:'2026-12-19T04:00:00+09:00',url:'https://'+h,excerpt:'<img onerror=alert(1)>'})),issues:['Android','iOS','커뮤니티'].map((area,id)=>({area,id,problem:area+' 점검',fact:'관찰',check:'재현',action:'제안',metric:'지표'}))};
 run('feed=validateFeed(liveFixture);go(7)');
 assert(!nodes.view.innerHTML.includes('<img'));
 assert(nodes.view.innerHTML.includes('커뮤니티 점검'));

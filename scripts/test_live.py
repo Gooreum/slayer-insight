@@ -16,7 +16,7 @@ class Checks(unittest.TestCase):
   self.assertEqual(len(live.rows),1)
   self.assertNotIn('010',next(iter(live.rows.values()))['body'])
  @patch('live.requests.post')
- def test_invalid_reference(self,post):
+ def test_incomplete_output(self,post):
   post.return_value.json.return_value={'response':'{"id":"99"}'}
   with self.assertRaises(ValueError):
    live.analyze([dict(src='Android',star=1,body='오류')])
