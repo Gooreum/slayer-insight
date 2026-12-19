@@ -25,7 +25,10 @@ function checkMembers(m){
 async function fetchMembers(){
  try{
   const r=await fetch('data/members.json',{cache:'no-store'});
-  if(r.ok)memberStats=checkMembers(await r.json())
+  if(r.ok)memberStats=checkMembers(await r.json());
+  cafeYear=null;
+  const y=await fetch('data/cafe-year.json',{cache:'no-store'});
+  if(y.ok&&memberStats)cafeYear=mergeYear(memberStats,await y.json())
  }catch{}
 }
 
@@ -55,4 +58,39 @@ function cafeSummary(m,k){
   return '<details '+(entries.length<=4?'open':'')+'><summary>'+(source==='글'?'게시글':'댓글')+' '+entries.length+'건 · 요약과 분류 근거</summary>'+
   '<ol>'+entries.map((e,i)=>'<li class="cafeEntry"><div><b>'+esc(e.kind)+'</b><small>'+esc(e.board)+' 게시판 · '+source+' '+(i+1)+'</small></div><p>'+esc(e.text)+'</p><div class="reason"><b>분류 근거</b> '+esc(e.reason)+'</div></li>').join('')+'</ol></details>'
  }).join('')+'</section>'
+}
+
+let cafeYear;
+function mergeYear(base,y){
+ if(y.date!==base.date||y.before!==base.start||Date.parse(y.date)-Date.parse(y.start)!==364*86400000)throw Error('annual boundary');
+ const m=JSON.parse(JSON.stringify(base));
+ m.start=y.start;
+ const offsets=[0,0],listed=[0,0],nat=n=>Number.isSafeInteger(n)&&n>=0;
+ for(const block of y.blocks){
+  const {board,offset,posts,comments,examples}=block,i=memberNames.indexOf(board),b=m.boards[i];
+  if(!b||offset!==offsets[i]||![posts,comments,block.listed].every(nat)||!posts||comments>block.listed)throw Error('block');
+  offsets[i]+=posts;listed[i]+=block.listed;
+  const rest=[posts,comments];
+  function add(k,j,n){
+   if(!n)return;
+   if(j)b.replyGroups[k]=(b.replyGroups[k]||0)+n;
+   else (b.groups[k]??=[0,0])[0]+=n;
+  }
+  for(const {k,...e} of examples){
+   const j=['글','댓글'].indexOf(e.source);
+   if(!Object.hasOwn(topicText,k)||e.board!==board||j<0||--rest[j]<0)throw Error('item');
+   add(k,j,1);
+   (m.summaries[k]??={examples:[]}).examples.push(e);
+  }
+  rest.forEach((n,j)=>add('R',j,n));
+  b.posts+=posts;b.comments+=comments;b.listedComments+=block.listed;b.excluded+=block.listed-comments;
+ }
+ checkSummaries(m);
+ const fmt=n=>n.toLocaleString('ko-KR');
+ const progress=m.boards.map((b,i)=>{
+  const t=y.targets[i];
+  if(!nat(t.posts)||!nat(t.listed)||offsets[i]>t.posts||listed[i]>t.listed)throw Error('annual coverage');
+  return memberNames[i]+'글 '+fmt(b.posts)+' / '+fmt(base.boards[i].posts+t.posts)+'건 · 유효 댓글 '+fmt(b.comments)+'건 (목록 대조 '+fmt(b.listedComments)+' / '+fmt(base.boards[i].listedComments+t.listed)+'건)';
+ });
+ return {m,notice:'<article><b>카페 1년 자료 · 일부 분석</b><p>'+progress.join('<br>')+'</p>게시글 작성일 기준으로 분석한 글과 댓글만 아래 통계에 포함했어요. 공지 댓글은 최근 30일분 '+m.official.comments+'건만 포함했어요. 다른 커뮤니티는 제외했어요.</article>'};
 }

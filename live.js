@@ -38,7 +38,7 @@ function periodSelect(a){
  const end=Date.parse(a.checked);
  const kst=ms=>new Date(ms+9*3600000).toISOString().slice(0,16).replace('T',' ');
  return '<label class="versionSelect">조회 기간<select aria-label="조회 기간" onchange="reviewDays=Number(this.value);drawLive()">'+periodsAvailable.map(n=>'<option value="'+n+'" '+(reviewDays===n?'selected':'')+(!annual&&n>30?' disabled':'')+'>최근 '+n+'일'+(n===365?' (1년)':'')+'</option>').join('')+'</select></label><small>'+kst(end-reviewDays*day)+' ~ '+kst(end)+' KST</small>'+
- (reviewDays!==30?'<p>스토어 리뷰만 집계했어요. 커뮤니티는 최근 30일 전체 버전에서만 표시해요.</p>':'')+
+ (![30,365].includes(reviewDays)?'<p>스토어 리뷰만 집계했어요. 카페는 전체 OS와 전체 버전에서 30일 또는 1년을 선택하면 표시돼요.</p>':'')+
  (annualError?'<p>'+(annual?'최근 저장된 연간 자료를 표시해요.':'연간 자료를 불러오지 못해 최근 30일까지만 표시해요.')+'</p>':'')
 }
 async function loadLive(){
@@ -119,6 +119,7 @@ function drawLive(){
  const reviews=recentStores(source,reviewDays,os);
  const comparison=versionReport(reviews,os);
  const integrated=!!f&&os==='전체'&&!selectedVersion&&reviewDays===30;
+ const yearly=reviewDays===365&&os==="전체"&&!selectedVersion;
  const other=integrated?f.docs.filter(d=>!['Android','iOS'].includes(d.src)):[];
  const normal=selectedVersion?reviews.filter(d=>reviewVersion(d)===selectedVersion):reviews.concat(other);
  const docs=normal;
@@ -126,7 +127,7 @@ function drawLive(){
  $('view').innerHTML=periodSelect(source)+
  ((feedError)||Date.now()-Date.parse(source.checked)>36*3600000?'<p>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</p>':'')+
  (feedError&&os==='전체'&&reviewDays===30&&!selectedVersion?'<p>커뮤니티 최신 자료를 확인하지 못했어요.</p>':'')+
- (annual?'<small>원문마다 LLM이 대표 주제 하나를 판단해요. 주제별로 공개 원문의 근거를 볼 수 있어요.</small>':'')+comparison+problemReport(integrated?os:'스토어',docs,integrated?memberStats:null)+
+ (annual?'<small>원문마다 LLM이 대표 주제 하나를 판단해요. 주제별로 공개 원문의 근거를 볼 수 있어요.</small>':'')+comparison+(yearly?(cafeYear?.notice||'<p>카페 연간 자료를 확인할 수 없어 스토어 리뷰만 표시해요.</p>'):'')+problemReport(integrated?os:'스토어',docs,integrated?memberStats:yearly?cafeYear?.m:null)+
  '<details class="deep"><summary>'+ (integrated?'스토어 리뷰와 커뮤니티 글':os==='전체'?'스토어 리뷰':os+' 리뷰')+' '+normal.length+'건 보기</summary>'+normal.map(liveProof).join('')+'</details>'+
  (annual?'<details class="deep"><summary>스토어 수집 범위와 분류 방식</summary><p>최근 365일 공개 텍스트 리뷰를 ID별로 한 번 집계했어요. 별점만 있는 평가는 제외했어요. '+esc(annual.model)+'가 각 원문에서 대표 주제와 근거를 골랐어요. 주제 후보는 같은 모델이 근거와 문맥을 다시 확인하고, 불확실하면 집계에서 제외해요. 공개 목록이 일찍 끝날 수 있어요.</p>'+Object.entries(annual.audit).map(([market,[pages,reason,count]])=>'<p>'+esc(market)+' · '+esc(pages)+'페이지 · 중복 제거 전 '+esc(count)+'건 · '+({cutoff:'기간 경계 확인',end:'목록 끝',empty:'빈 페이지',limit:'페이지 한도',repeat:'페이지 반복'}[reason]||'수집 오류')+'</p>').join('')+'</details>':'')+
  (integrated&&errors.length?'<small>수집 제외 · '+errors.join(', ')+'</small>':'')
