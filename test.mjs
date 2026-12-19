@@ -106,3 +106,4 @@ assert(!run('memberPanel(checkMembers(memberFile)).includes("undefined")'));
 for(const change of ['m.start=m.date','m.boards[1].listedComments++','m.boards[0].replyGroups.R++']){
  assert.throws(()=>run('(()=>{const m=JSON.parse(JSON.stringify(memberFile));'+change+';checkMembers(m)})()'))
 }
+assert(run("liveOverview('전체',[],[],memberFile).includes('195건 중 101건')"));

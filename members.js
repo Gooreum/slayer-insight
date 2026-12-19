@@ -30,7 +30,7 @@ function memberPanel(m){
  return '<article class="liveCard members"><small>네이버 카페 회원 게시판　·　30일 별도 집계<br>'+esc(m.start)+' ~ '+esc(m.date)+' KST</small><h2>건의·질문 '+total('posts')+'건과 댓글 '+total('comments')+'건</h2>'+
  m.boards.map((b,i)=>{
   const list=Object.entries(b.groups).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]);
-  return '<details '+(i?'open':'')+'><summary>'+memberNames[i]+' '+b.posts+'건 · 댓글 '+b.comments+'건</summary><p>목록 '+b.pages+'페이지 확인 · 댓글 '+b.listedComments+'건 중 '+b.excluded+'건 제외</p><details><summary>댓글 자체의 주제별 빈도</summary>'+Object.entries(b.replyGroups).sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<p>'+plans[k][0]+' · '+n+'건</p>').join('')+'</details>'+list.map(([k,[n,c]])=>{
+  return '<details ><summary>'+memberNames[i]+' '+b.posts+'건 · 댓글 '+b.comments+'건</summary><p>목록 '+b.pages+'페이지 확인 · 댓글 '+b.listedComments+'건 중 '+b.excluded+'건 제외</p><details><summary>댓글 자체의 주제별 빈도</summary>'+Object.entries(b.replyGroups).sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<p>'+plans[k][0]+' · '+n+'건</p>').join('')+'</details>'+list.map(([k,[n,c]])=>{
    const [name,,action,metric]=plans[k];
    return '<details class=issue><summary><div class=row><b>'+name+'</b><strong>'+n+'건 · '+Math.round(n*100/b.posts)+'%</strong></div><div class=track><div style="width:'+100*n/b.posts+'%"></div></div><small>해당 글에 달린 댓글 '+c+'건</small></summary><div class=proposal><h3>개선 실험</h3>'+(action||'추가 사례 확인 후 판단')+'<h3>확인할 지표</h3>'+(metric||'미정')+'</div></details>'
   }).join('')+'<a href="https://cafe.naver.com/f-e/cafes/30457160/menus/'+(i?18:35)+'?viewType=L" target=_blank rel=noopener>'+memberNames[i]+' 게시판 열기 ↗</a></details>'

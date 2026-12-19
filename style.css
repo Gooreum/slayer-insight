@@ -35,3 +35,17 @@ blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #96b5cd;color:#5
 .liveCard{margin:16px 0;overflow-wrap:anywhere}.liveCard .chip{color:#08685c;background:#def4ef}
 .issue{padding:16px 0;border-top:1px solid #d9e2ea}.issue summary{display:block;cursor:pointer}.issue summary b{font-size:17px}.issue summary strong{color:#096d63;font-size:17px}.issue summary:after{content:'근거와 개선안 보기 ＋';display:block;color:#116e68;font-size:13px;margin-top:6px}.issue[open]>summary:after{content:'접기 －'}.track{background:#e8eff1;border-radius:8px;margin:10px 0;overflow:hidden}.track div{background:#15867b;height:7px;border-radius:8px}
 .ordering{display:flex;gap:8px;margin:16px 0}.ordering button[aria-pressed=true]{background:#126c64;color:white}.ordering button[aria-pressed=false]{background:#edf3f5;color:#36536a}
+main:has(.takeaway){max-width:1040px}
+.takeaway h2{max-width:27em;font-size:clamp(22px,3vw,32px);text-wrap:balance}
+.takeaway p{color:white;font-size:17px;max-width:43em}
+.takeaway em{font-weight:750;margin-right:8px}
+.signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr));gap:16px;margin:16px 0}
+.signals>article{padding:20px;min-width:0;margin:0}
+.signals h2{margin-top:0}
+.signals summary,.deep>summary{color:#08665d;font-weight:700;padding:12px 0}
+.signal{display:grid;grid-template-columns:1fr auto;gap:6px;margin:16px 0}
+.signal .track{grid-column:1/-1;margin:0;background:#e7eef1;height:7px;border-radius:6px;overflow:hidden}
+.signal .track div{background:#138479;height:100%}
+.signals article:nth-child(2) .track div{background:#526db0}
+.deep{border-top:1px solid #ccd6df;padding:4px}
+@media(max-width:600px){main:has(.takeaway){padding:12px}main:has(.takeaway) h1{font-size:21px}.signals>article{padding:16px}.takeaway p{font-size:16px}}

@@ -38,7 +38,7 @@ function render(){
  rows=recent(baseRows,+$("year").value||90);
  groups=topics.map((t,i)=>({i,a:rows.filter(x=>x.t===i)})).filter(g=>g.a.length).sort((a,b)=>count(b.a,2)-count(a.a,2)||count(b.a,1)-count(a.a,1)||b.a.length-a.a.length);
  if(!groups.some(g=>g.i===active))active=(groups.find(g=>g.i!==5)||groups[0])?.i??-1;
- $('tabs').innerHTML=[7,6,3,1,4,0,2,5].map(i=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+['키워드','리뷰','가상 실험','평점 추이','업데이트','검색','기존 분석','자동 브리핑'][i]+'</button>').join('');
+ $('tabs').innerHTML=(page===7?[7,6]:[7,6,3,1,4,0,2,5]).map(i=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+['키워드','리뷰','가상 실험','평점 추이','업데이트','검색','지난 분석','핵심 요약'][i]+'</button>').join('');
  $('filters').hidden=$('stats').hidden=page>=6;
  $('archive').hidden=$('notes').hidden=page===7;
  if(page===7){drawLive();return}
