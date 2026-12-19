@@ -14,8 +14,45 @@ function validateFeed(f){
  for(const s of Object.keys(hosts))if(f.counts[s]!==f.docs.filter(d=>d.src===s).length)throw Error('count');
  cafeThreads(f);return f
 }
+const annualUrl='https://raw.githubusercontent.com/Gooreum/slayer-insight/store-year/year.json';
+let annual,reviewDays=30,annualError=false;
+const periodsAvailable=[7,30,90,180,365];
+function validateAnnual(a){
+ if(!a?.docs?.length||!a.audit||Date.parse(a.checked)-Date.parse(a.start)!==365*day)throw Error('annual range');
+ const ids=new Set();
+ for(const d of a.docs){
+  const u=new URL(d.url),rid=u.searchParams.get('reviewId'),key=d.src+':'+rid;
+  if(!rid||ids.has(key)||!d.key||!d.excerpt||!Array.isArray(d.codes)||!d.codes.length||!d.codes.every(k=>Object.hasOwn(plans,k)))throw Error('annual review');
+  if(u.protocol!=='https:'||u.hostname!==({Android:'play.google.com',iOS:'apps.apple.com'})[d.src]||!(Date.parse(d.date)>=Date.parse(a.start)-1000&&Date.parse(d.date)<=Date.parse(a.checked)))throw Error('annual source');
+  ids.add(key)
+ }
+ for(const src of ['Android','iOS'])if(!a.counts[src]||a.counts[src]!==a.docs.filter(d=>d.src===src).length)throw Error('annual totals');
+ return a
+}
+async function loadYear(){
+ try{
+  const r=await fetch(annualUrl,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+  if(!r.ok)throw Error('annual');
+  annual=validateAnnual(await r.json());
+  try{localStorage.setItem('storeYear',JSON.stringify(annual))}catch{}
+ }catch{
+  annualError=true;
+  try{annual=validateAnnual(JSON.parse(localStorage.getItem('storeYear')))}catch{}
+ }
+}
+function recentStores(a,days,os){
+ const end=Date.parse(a.checked),start=end-days*day;
+ return a.docs.filter(d=>['Android','iOS'].includes(d.src)&&(os==='전체'||os===d.src)&&Date.parse(d.date)>=start-1000&&Date.parse(d.date)<=end).map(reconcile)
+}
+function periodSelect(a){
+ const end=Date.parse(a.checked);
+ const kst=ms=>new Date(ms+9*3600000).toISOString().slice(0,16).replace('T',' ');
+ return '<label class="versionSelect">조회 기간<select aria-label="조회 기간" onchange="reviewDays=Number(this.value);drawLive()">'+periodsAvailable.map(n=>'<option value="'+n+'" '+(reviewDays===n?'selected':'')+(!annual&&n>30?' disabled':'')+'>최근 '+n+'일'+(n===365?' (1년)':'')+'</option>').join('')+'</select></label><small>'+kst(end-reviewDays*day)+' ~ '+kst(end)+' KST</small>'+
+ (reviewDays!==30?'<p>스토어 리뷰만 집계했어요. 커뮤니티는 최근 30일 전체 버전에서만 표시해요.</p>':'')+
+ (annualError?'<p>'+(annual?'최근 저장된 연간 자료를 표시해요.':'연간 자료를 불러오지 못해 최근 30일까지만 표시해요.')+'</p>':'')
+}
 async function loadLive(){
- await fetchMembers();
+ const both=Promise.all([fetchMembers(),loadYear()]);
  try{
   const r=await fetch(feedUrl,{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw Error('fetch');
@@ -25,7 +62,7 @@ async function loadLive(){
   feedError=true;
   try{feed=validateFeed(JSON.parse(localStorage.getItem('brief12')))}catch{}
  }
- drawLive()
+ await both;drawLive()
 }
 function liveProof(d){
  return '<section class=proof><div class=row><small>'+esc(d.src)+' · '+esc(d.date.slice(0,10))+(d.star?' · ★ '+esc(d.star)+' · '+esc(d.version||'버전 미상'):' · OS 미확인')+'</small><a target=_blank rel=noopener href="'+esc(d.url)+'">원문 ↗</a></div><blockquote>'+esc(d.excerpt)+'</blockquote></section>'
@@ -88,19 +125,26 @@ function versionReport(reviews,os){
 }
 function drawLive(){
  const f=feed,os=['전체','Android','iOS'][stores.indexOf($('source').value)];
- if(!f){$('view').innerHTML='<article>'+(feedError?'의견을 불러오지 못했어요. <button onclick="location.reload()">다시 시도</button>':'유저 의견을 불러오는 중…')+'</article>';return}
- const scoped=f.docs.map(reconcile).filter(d=>os==='전체'||d.src===os);
- const reviews=scoped.filter(d=>['Android','iOS'].includes(d.src));
+ if(!f&&!annual){$('view').innerHTML='<article>'+(feedError?'의견을 불러오지 못했어요. <button onclick="location.reload()">다시 시도</button>':'유저 의견을 불러오는 중…')+'</article>';return}
+ const source=annual||f;
+ const recentByKey=new Map((f?.docs||[]).map(d=>[d.key,d]));
+ const reviews=recentStores(source,reviewDays,os).map(d=>{
+  const checked=recentByKey.get(d.key);
+  return annual&&checked?reconcile(checked):d
+ });
  const comparison=versionReport(reviews,os);
- const normal=selectedVersion?reviews.filter(d=>reviewVersion(d)===selectedVersion):scoped;
- const integrated=os==='전체'&&!selectedVersion;
+ const integrated=!!f&&os==='전체'&&!selectedVersion&&reviewDays===30;
+ const other=integrated?f.docs.filter(d=>!['Android','iOS'].includes(d.src)).map(reconcile):[];
+ const normal=selectedVersion?reviews.filter(d=>reviewVersion(d)===selectedVersion):reviews.concat(other);
  const threads=integrated?cafeThreads(f):[];
  const docs=normal.concat(threads);
- const errors=Object.entries(f.status).filter(([,v])=>v!=='ok').map(([k])=>esc(k));
- $('view').innerHTML='<small>최근 30일 · '+esc(f.checked.slice(0,16).replace('T',' '))+' 기준</small>'+
- (feedError||Date.now()-Date.parse(f.checked)>36*3600000?'<p>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</p>':'')+
+ const errors=Object.entries(f?.status||{}).filter(([,v])=>v!=='ok').map(([k])=>esc(k));
+ $('view').innerHTML=periodSelect(source)+
+ ((feedError&&!annual)||Date.now()-Date.parse(source.checked)>36*3600000?'<p>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</p>':'')+
+ (feedError&&os==='전체'&&reviewDays===30&&!selectedVersion?'<p>커뮤니티 최신 자료를 확인하지 못했어요.</p>':'')+
  comparison+problemReport(integrated?os:'스토어',docs,integrated?memberStats:null)+
  '<details class="deep"><summary>'+ (integrated?'스토어 리뷰와 커뮤니티 글':os==='전체'?'스토어 리뷰':os+' 리뷰')+' '+normal.length+'건 보기</summary>'+normal.map(liveProof).join('')+'</details>'+
  (threads.length?'<details class="deep"><summary>공개 카페 본문 '+threads.length+'건과 댓글 '+threads.reduce((n,t)=>n+t.comments.length,0)+'건</summary>'+threads.map(t=>cafeProof(t)).join('')+'</details>':'')+
+ (annual?'<details class="deep"><summary>스토어 수집 범위와 분류 방식</summary><p>최근 365일 공개 텍스트 리뷰를 ID별로 한 번 집계했어요. 별점만 있는 평가는 제외했어요. '+esc(annual.model)+'로 가장 가까운 주제를 분류했어요. 최근 분석본과 일치하는 리뷰는 기존 AI 분류와 발췌 검토 결과를 적용했어요. 공개 목록이 일찍 끝날 수 있어요.</p>'+Object.entries(annual.audit).map(([market,[pages,reason,count]])=>'<p>'+esc(market)+' · '+esc(pages)+'페이지 · 중복 제거 전 '+esc(count)+'건 · '+({cutoff:'기간 경계 확인',end:'목록 끝',empty:'빈 페이지',limit:'페이지 한도',repeat:'페이지 반복'}[reason]||'수집 오류')+'</p>').join('')+'</details>':'')+
  (integrated&&errors.length?'<small>수집 제외 · '+errors.join(', ')+'</small>':'')
 }

@@ -1,5 +1,5 @@
 # Slayer Insight · AI 운영 브리핑
-[모바일 데모](https://gooreum.github.io/slayer-insight/?v=21)
+[모바일 데모](https://gooreum.github.io/slayer-insight/?v=22)
 
 ## 자동 브리핑
 매일 07:17 KST에 Live briefing 워크플로가 실행됩니다. Actions에서 수동 실행도 가능합니다. GitHub의 예약 실행은 지연될 수 있습니다.
@@ -17,7 +17,7 @@ Android와 iOS 제보, 공통 기획, OS 미확인 사례를 구분합니다. �
 data/brief.json은 근거와 제안을 분리합니다. brief.js는 원문 ID, 중복 링크, 날짜와 참조를 검사합니다. 기존 90일 키워드 집계와 심층 표본은 구분됩니다. 앱 내부 로그와 인과관계는 확인되지 않았습니다. 화면의 우선순위는 운영상 검토 순서입니다. 새 글이 자동으로 분석되지는 않습니다.
 
 # Slayer Insight · 공개 리뷰 모니터
-[데모](https://gooreum.github.io/slayer-insight/?v=21) / [수집 로그](https://github.com/Gooreum/slayer-insight/actions/runs/50511193805)
+[데모](https://gooreum.github.io/slayer-insight/?v=22) / [수집 로그](https://github.com/Gooreum/slayer-insight/actions/runs/50511193805)
 
 2026년 12월 20일 01:28 KST 수집 시작. 기준일을 포함한 90일(9월 22일부터) 스냅샷입니다. 12월 20일은 부분 집계이며, 이후 자동 갱신하지 않습니다.
 
@@ -34,3 +34,8 @@ data/brief.json은 근거와 제안을 분리합니다. brief.js는 원문 ID, �
 node test.mjs 로 7/30/90일 집계, 날짜 경계, 중복, 화면과 필터, 실험 계산을 검증합니다. 브라우저 실행 시 정적 웹서버가 필요합니다.
 
 회원 게시판은 로그인된 별도 브라우저에서 한국 시간 오늘 포함 30일간의 일반 글 전체와 댓글·답글을 검토해 data/members.json의 주제별 합계만 갱신합니다. 게시판 순서는 건의, 질문입니다. 주제별 배열은 글 수와 해당 글에 달린 텍스트 댓글 수입니다. 회원 원문과 계정 정보는 공개 저장소에 보관하지 않습니다.
+
+### 스토어 리뷰 기간과 버전
+
+annual.yml은 매일 06:45 KST에 365일간의 공개 텍스트 리뷰를 가져와 store-year 브랜치 year.json에 게시합니다. Google Play 8개 지역, Apple 16개 지역을 대상으로 ID 중복을 제거합니다. Android는 지역당 최대 100페이지, iOS는 최대 10페이지이며 조회 종료 사유는 audit에서 확인합니다. EmbeddingGemma로 주제별 유사도를 계산하고 기존 30일 보고서와 키가 같은 글은 해당 분류 결과를 우선합니다. 작성자가 작성 당시 경험한 정확한 버전이나 전체 이용자 대비 발생률은 보장하지 않습니다.
+기간은 스토어 수집 시각 기준 7·30·90·180·365일입니다. 커뮤니티는 전체 플랫폼, 최근 30일, 전체 버전 조합에만 표시합니다. 기간을 바꾸면 해당 기간에 없는 버전 선택은 초기화됩니다.

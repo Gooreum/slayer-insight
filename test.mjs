@@ -129,3 +129,17 @@ run("switchOS(2)");
 assert.equal(run('selectedVersion'),'');
 run("switchOS(0);selectedVersion='버전 미상';drawLive()");
 assert(nodes.view.innerHTML.includes('스토어 리뷰 1건 보기')&&!nodes.view.innerHTML.includes('회원 카페'));
+const stamp=Date.parse('2026-12-20T04:00:00+09:00');
+const annualSamples=[0,7,8,30,31,90,91,180,181,365].map((n,i)=>({src:i%2?'Android':'iOS',date:new Date(stamp-n*86400000).toISOString(),version:i%3?'700.1.0':null,star:3,key:'annual'+i,codes:['L'],excerpt:'sample',url:'https://'+(i%2?'play.google.com':'apps.apple.com')+'/app?reviewId='+i}));
+ctx.sampleYear={start:new Date(stamp-365*86400000).toISOString(),checked:new Date(stamp).toISOString(),audit:{},docs:annualSamples,counts:{Android:5,iOS:5},model:'test'};
+run("annual=validateAnnual(sampleYear);selectedVersion='';switchOS(0)");
+for(const [period,n] of [[7,2],[30,4],[90,6],[180,8],[365,10]]){
+ assert.equal(run("recentStores(annual,"+period+",'전체').length"),n);
+ run('reviewDays='+period+';drawLive()');
+ assert.equal(nodes.view.innerHTML.includes('터치 불편'),period===30);
+}
+run("selectedVersion='700.1.0';switchOS(1)");
+assert(nodes.view.innerHTML.includes('Android 리뷰 3건 보기'));
+assert.throws(()=>run('validateAnnual({...annual,docs:[...annual.docs,annual.docs[0]]})'));
+assert.throws(()=>run('validateAnnual({...annual,start:annual.checked})'));
+console.log('365-day range, all period boundaries, OS and version filters passed');
