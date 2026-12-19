@@ -36,18 +36,20 @@ def collect(now):
    except Exception as ex:stats['failed']+=1;print('CHECK board',board,type(ex).__name__,flush=True)
   stats['listed']=len(links)
   print('CHECK cafe links',len(links),flush=True)
+  p=browser.new_page(**pw.devices['Pixel 7'],locale='ko-KR',timezone_id='Asia/Seoul')
+  p.set_default_timeout(12000)
   for aid,(title,official,board) in links.items():
    comments=[]
    url='https://m.cafe.naver.com/slayergear2/'+aid
    try:
     time.sleep(1)
-    p.goto(url,wait_until='domcontentloaded',timeout=25000)
-    p.locator('.se-viewer, .ArticleSectionLoggerContent .content, input[type=password]').first.wait_for(state='visible')
+    response=p.goto(url,wait_until='domcontentloaded',timeout=25000)
+    p.wait_for_function("()=>location.hostname==='nid.naver.com'||document.querySelector('.se-viewer,.ArticleSectionLoggerContent .content,.ArticleContentWrap .content')?.innerText?.trim().length>0")
     if urlparse(p.url).hostname!='m.cafe.naver.com':
      stats['login']+=1;continue
     dt=date(p.locator('.date').first.inner_text(),now.tzinfo)
     if not dt or not now-timedelta(days=30)<=dt<=now:stats['old']+=1;continue
-    body=clean(p.locator('.se-viewer, .ArticleSectionLoggerContent .content').first.inner_text())
+    body=clean(p.locator('.se-viewer, .ArticleSectionLoggerContent .content, .ArticleContentWrap .content').first.inner_text())
     if not body:continue
     official=official or '카페매니저' in p.locator('body').inner_text()[:190]
     thread=dict(src='네이버 카페',url=url,date=dt.isoformat(),body=clean(title)+' '+body,title=clean(title)[:90],official=official,board=board,comments=[])
@@ -67,7 +69,7 @@ def collect(now):
    except Exception as exc:
     if 'nid.naver.com' in p.url:stats['login']+=1;continue
     if not threads or threads[-1]['url']!=url:
-     stats['failed']+=1;print('CHECK skip',aid,type(exc).__name__,flush=True);continue
+     stats['failed']+=1;print('CHECK skip',aid,type(exc).__name__,urlparse(p.url).hostname,p.title()[:45],len(p.locator('body').inner_text()),str(exc).splitlines()[0][:100],flush=True);continue
     stats['partial']+=1
 
    for i,(msg,footer) in enumerate(comments):
