@@ -5,7 +5,7 @@ const nodes={},ctx=vm.createContext({URL,innerWidth:390,Option:class{},document:
 const run=s=>vm.runInContext(s,ctx);
 ctx.records=JSON.parse(fs.readFileSync('data/reviews.json'));
 ctx.releases=JSON.parse(fs.readFileSync('data/releases.json'));
-for(let f of ['engine','dashboard','brief','reviewed','cafe','live','app'])run(fs.readFileSync(f+'.js','utf8').split('start().then')[0]);
+for(let f of ['engine','dashboard','brief','reviewed','cafe','members','live','app'])run(fs.readFileSync(f+'.js','utf8').split('start().then')[0]);
 ctx.community=JSON.parse(fs.readFileSync('data/community.json'));
 ctx.bundle=JSON.parse(fs.readFileSync('data/brief.json'));
 run('var data=normalize(records);verify(data);evidence=joinEvidence(bundle,records);cases=bundle.issues;page=6;render()');
@@ -96,3 +96,8 @@ console.log('Cafe thread deduplication, official separation and public link chec
 assert.equal(run("cafeSignal({excerpt:'숙제좀 줄여라',codes:['O']}).codes[0]"),'T');
 assert.equal(run("cafeSignal({excerpt:'한글인데 어렵네용',codes:['O']}).codes[0]"),'U');
 assert.equal(run("cafeSignal({excerpt:'오우',codes:['O']}).codes[0]"),'R');
+
+ctx.memberFile=JSON.parse(fs.readFileSync('data/members.json'));
+assert(run('memberPanel(checkMembers(memberFile)).includes("회원 게시판")'));
+ctx.memberFile.boards[0].posts++;
+assert.throws(()=>run('checkMembers(memberFile)'));

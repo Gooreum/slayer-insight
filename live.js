@@ -15,6 +15,7 @@ function validateFeed(f){
  cafeThreads(f);return f
 }
 async function loadLive(){
+ await fetchMembers();
  try{
   const r=await fetch(feedUrl,{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw Error('fetch');
@@ -30,6 +31,7 @@ function liveProof(d){
  return '<section class=proof><div class=row><small>'+esc(d.src)+' · '+esc(d.date.slice(0,10))+(d.star?' · ★ '+esc(d.star)+' · '+esc(d.version||'버전 미상'):' · OS 미확인')+'</small><a target=_blank rel=noopener href="'+esc(d.url)+'">원문 ↗</a></div><blockquote>'+esc(d.excerpt)+'</blockquote></section>'
 }
 const plans={
+ V:['서버 채팅·제재 기준',1,'서버 채팅에 질문 전용 필터를 추가하고 제재 사유와 해제 조건을 안내합니다.','질문 답변율과 제재 기준 재문의율'],
  T:['일일 과제·반복 플레이 부담',2,'일일 활동별 완료 시간을 비교하고 이미 통과한 구간에 일괄 소탕을 적용해 봅니다.','일일 과제 완료까지 걸린 시간과 다음 날 재방문율'],
  U:['신규 기능·스킬 설명이 어려움',1,'업데이트 안내와 게임 내 스킬 설명에 선택 전후 효과를 비교하는 예시를 추가합니다.','설명 확인 뒤 첫 기능 사용 완료율'],
  A:['업데이트가 플레이를 가로막음',3,'같은 빌드에서 패치가 반복되는지 확인하고 다운로드 재개와 남은 용량 표시를 시험합니다.','패치 시작 후 첫 전투 진입률'],
@@ -82,6 +84,7 @@ function drawLive(){
  $('view').innerHTML='<article class="hero heads"><small>최근 30일　/　'+os+'　·　AI 분류 '+analyzed+' / '+analyzed+'건</small><h2>'+(summary?summary.title+' · '+summary.n+'건':'두 번 이상 언급된 주제가 없습니다')+'</h2><p>반복 주제 '+repeated.length+'개　·　단일 제보 '+single.length+'개<br>전체 수집 '+coverage+(f.cafe?'　카페 본문 '+f.cafe.threads.length+'건 · 댓글 '+f.cafe.threads.reduce((n,t)=>n+t.comments.length,0)+'건':'')+'</p><div class=row><span>수집 '+stamp(f.checked)+'　·　집계 '+stamp(f.analyzed)+' KST</span><a style="color:white" target=_blank rel=noopener href="'+workflow+'/runs/'+esc(f.run)+'">실행 기록 ↗</a></div></article>'+
  (feedError||Date.now()-Date.parse(f.checked)>36*3600000?'<div class=uncertain>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</div>':'')+
  (errors.length?'<p>수집 오류 · '+errors.join(', ')+'</p>':'')+
+ (os==='전체'&&memberStats?memberPanel(memberStats):'')+
  (threads.length?cafePanel(threads,f.cafe.stats):'')+
  '<article class=liveCard><h2>반복 문제와 요청</h2><p>선택한 글 '+docs.length+'건 기준입니다. 댓글은 원글 단위로 묶습니다. 같은 주제가 양쪽 스토어에서 나와도 원인이 같은지는 별도 확인이 필요합니다.</p><details><summary>우선순위와 AI 분류 기준</summary><p>언급 글 수 × 영향도 + 1–2점 글 수. 접속·결제 장애 등은 3, 진행·조작 불편은 2, 안내·기능 요청은 1을 적용했습니다. 동점은 언급 수 순입니다. 단일 제보는 따로 표시합니다.</p><p>'+esc(f.model)+'이 원문별로 복수 주제를 분류합니다. 이 중 '+docs.filter(d=>d.initial).length+'건은 발췌 검토 또는 언어 표현 확인 후 조정했습니다. 전체 분류 내역에서 전후를 확인할 수 있습니다. 한 글은 같은 주제에 한 번만 집계하며 비율 합이 100%를 넘을 수 있습니다. 질문도 포함해 장애 발생률과는 다릅니다. 개선 실험과 지표는 주제별로 미리 작성한 제안입니다.</p></details>'+
  '<div class=ordering><button onclick="setRanking(false)" aria-pressed="'+!orderByCount+'">우선순위순</button><button onclick="setRanking(true)" aria-pressed="'+orderByCount+'">빈도순</button></div>'+
