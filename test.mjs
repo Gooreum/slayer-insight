@@ -48,3 +48,14 @@ assert.throws(()=>run('mergeYear(m,{...y,before:y.date})'))
 assert.throws(()=>run('mergeYear(m,{...y,blocks:y.blocks.concat(y.blocks)})'))
 run('reviewDays=30;drawLive()')
 assert.ok(!view.innerHTML.includes('일부 분석'))
+const fixture=JSON.parse(JSON.stringify(ctx.y))
+const idx=fixture.blocks.findIndex(b=>b.board==='질문')
+const first=fixture.blocks.splice(idx,1)[0]
+ctx.gap=fixture
+assert.equal(run('mergeYear(m,gap).m.boards[1].posts'),run('mergeYear(m,y).m.boards[1].posts')-first.posts)
+fixture.blocks.push(first)
+assert.equal(run('mergeYear(m,gap).m.boards[1].comments'),run('mergeYear(m,y).m.boards[1].comments'))
+first.offset=-1
+assert.throws(()=>run('mergeYear(m,gap)'))
+first.offset=fixture.targets[1].posts
+assert.throws(()=>run('mergeYear(m,gap)'))
