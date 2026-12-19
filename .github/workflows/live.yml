@@ -5,7 +5,7 @@ on:
     - cron: '17 22 * * *'
   push:
     branches: [main]
-    paths: ['scripts/live.py','.github/workflows/live.yml']
+    paths: ['scripts/live.py','scripts/cafe.py','.github/workflows/live.yml']
 concurrency: daily-briefing
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
             git fetch --depth=1 origin brief-feed
             if git cat-file -e FETCH_HEAD:report.json; then git show FETCH_HEAD:report.json > out/report.json; fi
           fi
-          pip install google-play-scraper==1.2.7 beautifulsoup4==4.13.4 requests
+          pip install google-play-scraper==1.2.7 beautifulsoup4==4.13.4 requests playwright==1.56.0
           TZ=UTC python scripts/live.py collect
           docker run -d --name llm -p 127.0.0.1:11434:11434 ollama/ollama:0.12.3
           curl -fsS --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:11434/

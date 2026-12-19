@@ -131,12 +131,23 @@ if __name__=='__main__':
  cache=Path(os.environ['RUNNER_TEMP'])/'input.json'
  if sys.argv[1:]==['collect']:
   docs,counts=collect()
-  cache.write_text(json.dumps([docs,counts,status,now.isoformat(),audit]))
+  import cafe
+  board=cafe.collect(now)
+  if not board['threads'] or not any(t['comments'] for t in board['threads']):raise ValueError('No public cafe threads with comments')
+  cache.write_text(json.dumps([docs,counts,status,now.isoformat(),audit,board]))
   sys.exit()
- docs,counts,status,stamp,audit=json.loads(cache.read_text())
+ docs,counts,status,stamp,audit,board=json.loads(cache.read_text())
  cache.unlink()
  dest=Path('out/report.json')
  old=json.loads(dest.read_text()) if dest.exists() else {}
  fresh=analyze(docs,old)
  if sum(counts.values())!=len(docs):raise ValueError('missing source')
- dest.write_text(json.dumps(dict(checked=stamp,analyzed=datetime.now(KST).isoformat(timespec='minutes'),model=model,docs=docs,counts=counts,status=status,audit=audit,fresh=fresh,run=os.getenv('GITHUB_RUN_ID')),ensure_ascii=False))
+ def flatten(b):
+  return [item for t in b.get('threads',[]) for item in [t,*t['comments']]]
+ items=flatten(board)
+ board['fresh']=analyze(items,{'docs':flatten(old.get('cafe',{}))})
+ for t in board['threads']:
+  for c in t['comments']:
+   c['url']=t['url']
+   c['excerpt']=c['excerpt'][:60]
+ dest.write_text(json.dumps(dict(cafe=board,checked=stamp,analyzed=datetime.now(KST).isoformat(timespec='minutes'),model=model,docs=docs,counts=counts,status=status,audit=audit,fresh=fresh,run=os.getenv('GITHUB_RUN_ID')),ensure_ascii=False))
