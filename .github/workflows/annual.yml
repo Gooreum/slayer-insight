@@ -1,0 +1,55 @@
+name: Annual store reviews
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 21 * * *'
+  push:
+    branches: [main]
+    paths: ['scripts/annual.py','.github/workflows/annual.yml']
+permissions:
+  contents: read
+concurrency: annual-stores
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install -q google-play-scraper==1.2.7 beautifulsoup4 requests numpy
+          docker run -d --name llm -p 127.0.0.1:11434:11434 ollama/ollama:0.12.3
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 2 http://127.0.0.1:11434/
+          docker exec llm ollama pull embeddinggemma:300m > /tmp/pull.log 2>&1 || { tail -c 350 /tmp/pull.log; exit 1; }
+          TZ=UTC python scripts/annual.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annual
+          path: year.json
+          retention-days: 1
+  publish:
+    needs: analyze
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: annual
+          path: tmp-year
+      - run: |
+          cp tmp-year/year.json "$RUNNER_TEMP/year.json"
+          if git ls-remote --exit-code origin refs/heads/store-year; then
+            git fetch --depth=1 origin store-year
+            git switch -c store-year FETCH_HEAD
+          else
+            git switch --orphan store-year
+          fi
+          cp "$RUNNER_TEMP/year.json" year.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add year.json
+          git commit -m 'Update rolling 365 day store analysis'
+          git push origin HEAD:store-year
