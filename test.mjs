@@ -74,7 +74,7 @@ assert(!nodes.view.innerHTML.includes('<img'));
 assert.equal(run('rankIssues(feed.docs)[0].score'),8);
 assert.equal(run('rankIssues(feed.docs)[0].n'),2);
 run('switchOS(2)');
-assert(nodes.view.innerHTML.includes('AI 분류 1 / 1건'));
+assert(nodes.view.innerHTML.includes('iOS 리뷰 1건 보기'));
 ctx.liveFixture.docs[0].codes=[];
 assert.throws(()=>run('validateFeed(liveFixture)'));
 ctx.liveFixture.docs[0].codes=['A'];
@@ -110,4 +110,7 @@ ctx.scenariosFixture=[{key:'t',official:true,comments:[1,2].map(n=>({key:'c'+n,p
 const report=run("problemReport('전체',scenariosFixture,memberFile)");
 
 assert(report.includes('195건 중 101건')&&report.includes('게시글 1개에 달린 댓글 2건')&&report.includes('건의 2')&&!report.includes('<img>'));
-assert(run("problemReport('iOS',[],null)").includes('더 확인'));
+assert(run("problemReport('iOS',[],null)").includes('없어요.'));
+
+const home=fs.readFileSync('index.html','utf8');
+assert(!/핵심 요약|지난 분석|기존 분석|실험|개선 아이디어|개선안|확인할 지표|go\(/.test(home+report+nodes.view.innerHTML));

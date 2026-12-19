@@ -272,14 +272,12 @@ function problemReport(os,docs,m){
   return '<article class="liveCard"><small>'+counts+'</small><h2>'+title+'</h2><p>'+description+'</p>'+
    '<div class="proof"><blockquote>“'+esc(example.d.excerpt)+'”</blockquote><small>'+esc(example.d.src)+' · '+esc(example.d.date.slice(0,10))+' · 원문 발췌</small></div>'+
    '<p>'+tags.filter(x=>x[1]).map(x=>x.join(' ')).join(' · ')+'</p>'+
-   '<details><summary>근거 확인　'+sources.join(' · ')+'</summary>'+a.map(x=>liveProof(x.d)).join('')+'</details>'+
-   '<details><summary>개선 아이디어</summary><p>'+({skill:'선택하기 전에 보스전과 자동 사냥에서 각 스킬이 어떻게 쓰이는지 비교해 보여줘요.',idle:'앱 종료 후 유지되는 효과와 사라지는 효과를 구분해 안내해요.',offline:'게임 설치 전에 인터넷 연결이 필요한지 안내해요.',find:'아이템을 눌렀을 때 획득 경로와 아직 충족하지 않은 조건을 표시해요.',bug:'보상 대상 조건과 지급 내역을 직접 확인할 수 있게 해요.',launch:'버전 확인과 로그인에 걸리는 시간을 따로 측정해 지연 구간을 찾아요.'}[id]||plans[code][2])+'</p></details></article>';
+   '<details><summary>원문 보기　'+sources.join(' · ')+'</summary>'+a.map(x=>liveProof(x.d)).join('')+'</details>'+
+   '</article>';
  }
  const lead=repeat[0];
  const extra=sorted.filter(([,a])=>a.length===1);
- return '<article class="hero takeaway"><small>최근 30일 · '+os+' · 공개 자료</small><h2>'+(lead?'두 번 이상 나온 어려움 '+repeat.length+'가지':'반복된 어려움을 더 확인해야 해요')+'</h2>'+
- repeat.slice(0,3).map(([id,a])=>'<p>'+scenarios[id][1]+' <em>('+[posts(a)?'글 '+posts(a):'',a.length>posts(a)?'댓글 '+(a.length-posts(a)):''].filter(Boolean).join(' · ')+')</em></p>').join('')+
- '<small>리뷰와 게시글이 많은 순서예요. 동률이면 댓글 수를 봐요. 한 사람이 여러 번 쓸 수 있어요.</small></article>'+
+ return '<p>'+(lead?'두 번 이상 언급된 문제 '+repeat.length+'가지 · 리뷰와 게시글이 많은 순':'두 번 이상 언급된 문제가 없어요.')+'</p>'+
  repeat.map(card).join('')+
  (extra.length?'<details class="deep"><summary>한 번만 나온 사례 '+extra.length+'개</summary>'+extra.map(card).join('')+'</details>':'')+
  (m?'<article class="liveCard"><h2>회원 카페에서 많이 묻는 주제</h2><p>카페 질문 '+m.boards[1].posts+'건 중 '+(m.boards[1].groups.M?.[0]||0)+'건이 장비·해금·다음 목표에 관한 질문이에요. 세부 상황별 건수는 확인되지 않아 위 집계와 분리했어요.</p><details><summary>건의·질문·댓글 통계 보기</summary>'+memberPanel(m)+'</details></article>':'')+
