@@ -16,3 +16,15 @@ blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #96b5cd;color:#5
 .periods button{padding:16px;text-align:left}
 .periods strong,.periods small{display:block}
 @media(max-width:720px){.periods button{padding:8px}.periods small{font-size:12px}.periods strong{font-size:17px}.chart{gap:1px}}
+.briefGrid{display:grid;grid-template-columns:minmax(240px,32%) 1fr;align-items:start;gap:22px;margin:20px 0}
+.caseBtn{display:block;width:100%;margin-top:10px;border-radius:12px;text-align:left;padding:16px}
+.caseBtn b{display:block;margin:8px 0;font-size:16px;line-height:1.45}
+.caseBtn[aria-pressed=true]{box-shadow:inset 4px 0 #0b8676}
+.chip{font-size:12px;font-weight:700;padding:5px 9px;border-radius:6px;background:#edf1f8;color:#365985}
+.p0,.p1{color:#9d341a;background:#ffede5}.p2{color:#076659;background:#cef6ec}
+.uncertain,.proposal{padding:16px 19px;border-radius:12px;margin:18px 0}
+.uncertain{background:#fff6e6;color:#6a4624}.proposal{background:#edf8f5}.proposal h3{color:#08685c}
+.proof{font-size:14px}.proof blockquote{font-size:16px;font-weight:600;color:#21405c;margin:10px 0}
+#caseDetail{scroll-margin-top:12px}#caseDetail h2{font-size:25px}.heads p{max-width:830px}.heads span{font-size:13px;color:#b9dfdb}
+[hidden]{display:none!important}
+@media(max-width:850px){.briefGrid{display:block}.briefGrid aside{margin-bottom:18px}.caseBtn{padding:10px 14px}.caseBtn b{margin:5px 0 0}.caseBtn small:last-child{display:none}#caseDetail h2{font-size:21px}nav{display:flex;align-items:stretch}nav button{min-width:22%}.heads h2{font-size:21px}#caseDetail{line-height:1.75}}

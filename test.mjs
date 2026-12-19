@@ -5,9 +5,20 @@ const nodes={},ctx=vm.createContext({URL,innerWidth:390,Option:class{},document:
 const run=s=>vm.runInContext(s,ctx);
 ctx.records=JSON.parse(fs.readFileSync('data/reviews.json'));
 ctx.releases=JSON.parse(fs.readFileSync('data/releases.json'));
-for(let f of ['engine','dashboard','app'])run(fs.readFileSync(f+'.js','utf8').split('start().catch')[0]);
+for(let f of ['engine','dashboard','brief','app'])run(fs.readFileSync(f+'.js','utf8').split('start().catch')[0]);
 ctx.community=JSON.parse(fs.readFileSync('data/community.json'));
-run('var data=normalize(records);verify(data);render()');
+ctx.bundle=JSON.parse(fs.readFileSync('data/brief.json'));
+run('var data=normalize(records);verify(data);evidence=joinEvidence(bundle,records);cases=bundle.issues;render()');
+assert.equal(run('Object.keys(evidence).length'),22);
+assert.equal(run('Object.values(evidence).filter(r=>r.rid).length'),14);
+assert(nodes.view.innerHTML.includes('6건 중 4건'));
+assert.throws(()=>run('joinEvidence({...bundle, entries:{}},records)'));
+for(let i=0;i<5;i++){
+ run('chosen='+i+';drawBrief()');
+ assert(nodes.view.innerHTML.includes(ctx.bundle.issues[i].action));
+ assert(run('issueText(cases[chosen])').includes('https://'));
+}
+run('go(3)');
 for(let [days,n,low] of [[7,17,6],[30,76,18],[90,256,57]]){
  nodes.year.value=String(days);run('render()');assert.equal(run('rows.length'),n);assert.equal(run('count(rows,2)'),low)
 }

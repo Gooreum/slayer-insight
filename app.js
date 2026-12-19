@@ -1,8 +1,11 @@
 async function start(){
-const [records,releases,community]=await Promise.all(['reviews','releases','community'].map(async file=>{const r=await fetch('data/'+file+'.json?v=4');if(!r.ok)throw Error(file);return r.json()}));
+const [records,releases,community,bundle]=await Promise.all(['reviews','releases','community','brief'].map(async file=>{const r=await fetch('data/'+file+'.json?v=5');if(!r.ok)throw Error(file);return r.json()}));
 window.data=normalize(records);window.releases=releases;window.community=community;
 for(const v of [...new Set(data.map(x=>x.ver))].sort().reverse())$('version').add(new Option(v,v));
-verify(data);render()
+verify(data);
+evidence=joinEvidence(bundle,records);cases=bundle.issues;
+for(const item of Object.values(evidence))if(item.rid){let x=data.find(x=>x.id===item.id);x.x=item.summary+' · '+x.x;x.quote=item.excerpt}
+render()
 }
 
 const markets={kr:'한국',us:'미국',jp:'일본',au:'호주',de:'독일',ca:'캐나다',gb:'영국',in:'인도'};
@@ -13,7 +16,7 @@ const topics=[
 ['성장·보상','성장 부담은 언제 커질까?','초반 만족도와 장기 플레이의 반복 부담을 나눠 보세요.','가입 주차별 강화 시도 간격과 재화 부족 직후 세션 종료율 비교','강화에 필요한 재화와 획득 경로를 함께 안내','부족 직후 종료율','일평균 플레이 시간',20,17],
 ['콘텐츠·몰입','복귀한 유저는 다음 목표를 찾을까?','진행도별 콘텐츠 해금이 복귀 부담을 낮추는지 확인할 수 있습니다.','30일 이상 미접속자의 복귀 첫 세션 목표 달성과 다음 날 재방문 비교','복귀 직후 현재 진행도에 맞는 목표 하나를 노출','다음 날 미접속률','튜토리얼 건너뛰기 비율',42,39],['미분류','원문을 먼저 검토하세요','키워드만으로는 주제를 특정할 수 없습니다.','원문과 문의 분류를 대조','두 명의 검토자가 독립 분류','분류 불일치율','검토 시간',10,8]];
 const $=id=>document.getElementById(id), types=['4–5점','3점','1–2점'],colors=['#118475','#be740d','#cf4555'];
-let baseRows=[],page=3, active=-1, rows=[], groups=[],scope=-1;
+let baseRows=[],page=6, active=-1, rows=[], groups=[],scope=-1;
 for(let [k,v] of Object.entries(markets))$('market').add(new Option(v,k));
 const count=(a,r)=>a.filter(x=>x.r===r).length;
 const tag=r=>'<span class=tag style="color:'+colors[r]+';background:'+colors[r]+'12">'+types[r]+'</span>';
@@ -26,7 +29,9 @@ function render(){
  rows=recent(baseRows,+$("year").value||90);
  groups=topics.map((t,i)=>({i,a:rows.filter(x=>x.t===i)})).filter(g=>g.a.length).sort((a,b)=>count(b.a,2)-count(a.a,2)||count(b.a,1)-count(a.a,1)||b.a.length-a.a.length);
  if(!groups.some(g=>g.i===active))active=(groups.find(g=>g.i!==5)||groups[0])?.i??-1;
- $('tabs').innerHTML=[3,0,1,4,2,5].map(i=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+['이슈 조사','근거 리뷰','실험 설계','개요','업데이트','근거 검색'][i]+'</button>').join('');
+ $('tabs').innerHTML=[6,3,1,4,0,2,5].map(i=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+['키워드','리뷰','가상 실험','평점 추이','업데이트','검색','AI 브리핑'][i]+'</button>').join('');
+ $('filters').hidden=$('stats').hidden=page===6;
+ if(page===6){drawBrief();return}
  $('stats').innerHTML=['선택 리뷰','1–2점','3점','4–5점'].map((v,i)=>'<div><small>'+v+'</small><b style="color:'+(i?colors[3-i]:'#152c45')+'">'+(i?count(rows,3-i):rows.length)+'건</b></div>').join('');
  if(page===4){$('view').innerHTML=updates();return}
  if(page===3){$('view').innerHTML=overview();return}
