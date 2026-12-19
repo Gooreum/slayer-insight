@@ -28,3 +28,7 @@ blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #96b5cd;color:#5
 #caseDetail{scroll-margin-top:12px}#caseDetail h2{font-size:25px}.heads p{max-width:830px}.heads span{font-size:13px;color:#b9dfdb}
 [hidden]{display:none!important}
 @media(max-width:850px){.briefGrid{display:block}.briefGrid aside{margin-bottom:18px}.caseBtn{padding:10px 14px}.caseBtn b{margin:5px 0 0}.caseBtn small:last-child{display:none}#caseDetail h2{font-size:21px}nav{display:flex;align-items:stretch}nav button{min-width:22%}.heads h2{font-size:21px}#caseDetail{line-height:1.75}}
+
+#platforms{display:flex;gap:4px;background:#e4eaf0;border-radius:12px;padding:4px;max-width:410px;margin:14px 0}
+#platforms button{flex:1;background:transparent;border:0;color:#41576c;padding:10px 4px;border-radius:9px;font-weight:700}
+#platforms button[aria-pressed=true]{color:white;background:#126c64}

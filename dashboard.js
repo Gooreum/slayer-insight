@@ -21,16 +21,22 @@ function overview(){
  ].filter(([d])=>days.includes('2026-'+d));
  return '<article class=hero><small>최근 '+n+'일　/　'+days[0]+' – '+cutoff+'</small><h2>'+rows.length+'건 중 1–2점 '+count(rows,2)+'건 · '+low(rows)+'</h2><p>마지막 리뷰 '+latest+'　·　키워드 분류 '+sample.length+'건, 미분류 '+(rows.length-sample.length)+'건</p><button onclick="go(1)">최신순 보기 →</button> <button onclick="go(4)">업데이트 비교</button></article>'+
  '<div class="cards periods">'+compareCards+'</div><article><h2>날짜별 리뷰 수</h2><small>주황은 1–2점, 초록은 3–5점입니다. 막대를 눌러 날짜를 확인하세요.</small><div class=chart>'+chart+'</div><div class=row><small>'+days[0]+'</small><b id=dayInfo></b><small>'+cutoff+'</small></div><p>같은 종료일을 기준으로 비교한 누적 표본입니다. 12월 20일은 부분 집계입니다.</p></article>'+
- '<article style="margin-top:16px"><h2>커뮤니티에서 나온 질문</h2><p>최근 '+n+'일 · Reddit '+total('reddit')+'건 · 국내 갤러리 일반글 '+total('dc')+'건</p><small>기간만 적용한 게시물 수입니다. 평점 집계와 별개이며 아래는 제목을 요약한 사례입니다.</small>'+posts.map(([d,s,t,u])=>'<section><a target=_blank rel=noopener href="'+u+'">'+d+' · '+s+'　'+t+' ↗</a></section>').join('')+
+ '<article style="margin-top:16px"><h2>커뮤니티에서 나온 질문</h2><p>최근 '+n+'일 · Reddit '+total('reddit')+'건 · 국내 갤러리 일반글 '+total('dc')+'건</p><small>OS 구분 없이 기간만 적용한 게시물 수입니다. 평점 집계와 별개이며 아래는 제목을 요약한 사례입니다.</small>'+posts.map(([d,s,t,u])=>'<section><a target=_blank rel=noopener href="'+u+'">'+d+' · '+s+'　'+t+' ↗</a></section>').join('')+
  '<div class=note><b>확인할 가설</b><br>새 기능의 해금 조건을 찾기 어려운지 확인해 보세요. 카르마 최초 노출 후 도움말 열람률과 첫 선택 완료율을 함께 살펴볼 수 있습니다.</div></article>'
 }
 function daily(btn){$('dayInfo').textContent=btn.title}
 let releaseIndex=5,span=7;
 function updates(){
  const [ver,d,log]=releases[releaseIndex];
- const sets=periods(rows,d,span);
+ const android=rows.filter(x=>x.os==='Android');
+ const versionsPanel=$('source').value==='App Store'?'':'<article><h2>Android · 버전별 리뷰</h2><p>출시일을 확인할 수 없어 리뷰에 기재된 버전별로 집계했습니다.</p>'+([...new Set(android.map(x=>x.ver))].map(v=>{
+ const group=android.filter(x=>x.ver===v);
+ return '<details><summary>'+v+' · '+group.length+'건 · 1–2점 '+count(group,2)+'건</summary>'+group.map(row).join('')+'</details>'
+ }).join('')||'해당 리뷰가 없습니다.')+'</article>';
+ if($('source').value==='Google Play')return versionsPanel;
+ const sets=periods(rows.filter(x=>x.os==='iOS'),d,span);
  const from=iso(time(cutoff)-((+$('year').value||90)-1)*day);
- return '<article><div class=row><select aria-label="업데이트" onchange="releaseIndex=+this.value;render()">'+releases.map(([v,date],j)=>'<option value='+j+(j===releaseIndex?' selected':'')+'>'+date+' · '+v+'</option>').reverse().join('')+'</select><select aria-label="기간" onchange="span=+this.value;render()">'+[3,7,14].map(n=>'<option value='+n+(span===n?' selected':'')+'>전후 '+n+'일</option>').join('')+'</select></div><h2>'+log+'</h2><a href="https://apps.apple.com/us/app/slayer-legend/id1635712706" target=_blank rel=noopener>미국 App Store 업데이트 내역 ↗</a><p>iOS 출시일 기준입니다. 700.1.1은 Apple 조회 API로 확인했고 앞선 버전의 연도는 2026년으로 해석했습니다. 현재 필터에 해당하는 리뷰만 비교합니다.</p></article><div class=split>'+sets.map((s,j)=>{
+ return versionsPanel+'<article><h2>iOS · 출시 전후 리뷰</h2><div class=row><select aria-label="업데이트" onchange="releaseIndex=+this.value;render()">'+releases.map(([v,date],j)=>'<option value='+j+(j===releaseIndex?' selected':'')+'>'+date+' · '+v+'</option>').reverse().join('')+'</select><select aria-label="기간" onchange="span=+this.value;render()">'+[3,7,14].map(n=>'<option value='+n+(span===n?' selected':'')+'>전후 '+n+'일</option>').join('')+'</select></div><h2>'+log+'</h2><a href="https://apps.apple.com/us/app/slayer-legend/id1635712706" target=_blank rel=noopener>미국 App Store 업데이트 내역 ↗</a><p>iOS 출시일 기준입니다. 700.1.1은 Apple 조회 API로 확인했고 앞선 버전의 연도는 2026년으로 해석했습니다. 현재 필터에 해당하는 리뷰만 비교합니다.</p></article><div class=split>'+sets.map((s,j)=>{
  let first=iso(time(d)+(j-1)*span*day),last=iso(time(d)+(j*span-1)*day);
  const partial=first<from||last>=cutoff;
  first=first<from?from:first;last=last>cutoff?cutoff:last;

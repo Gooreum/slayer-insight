@@ -28,7 +28,7 @@ function normalize(records){
  if(!/^\d{4}-\d\d-\d\d$/.test(d)||!Number.isFinite(time(d))||iso(time(d))!==d||!recent([{d}],90).length||used.has(key)||!Number.isInteger(star)||star<1||star>5||!/^[a-z0-9-]+$/i.test(key)||!/^[\d.]*$/.test(v)||tags.some(k=>!names[k]))throw Error('Invalid record');
  used.add(key);
  const apple=src==='apple';
- return {id:'R'+String(i+1).padStart(3,'0'),m,d,star,ver:v||'미상',r:star<=2?2:star===3?1:0,t:tags[0]??5,
+ return {rid:key,os:apple?'iOS':'Android',id:'R'+String(i+1).padStart(3,'0'),m,d,star,ver:v||'미상',r:star<=2?2:star===3?1:0,t:tags[0]??5,
  x:tags.length?'키워드 일치 · '+tags.map(t=>names[t]).join(' / '):'주제 미분류 · 일치하는 키워드 없음',
  source:apple?'App Store':'Google Play',url:apple?'https://apps.apple.com/'+m+'/app/id1635712706?see-all=reviews&reviewId='+key:'https://play.google.com/store/apps/details?id=com.gear2.growslayer&gl='+m+'&reviewId='+key}
  }).sort((a,b)=>b.d.localeCompare(a.d))

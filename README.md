@@ -1,13 +1,13 @@
 # Slayer Insight · AI 운영 브리핑
-[모바일 데모](https://gooreum.github.io/slayer-insight/?v=5)
+[모바일 데모](https://gooreum.github.io/slayer-insight/?v=6)
 
 ## 원문에서 업무 메모까지
-Google Play 한국어·영어 최신순 각 20건과 Reddit 6건, 디시인사이드 2건을 읽고 AI가 문제, 반례, 재현 절차와 개선안을 정리한 사전 분석본입니다. Google Play 14건은 공개 문구 대조를 거쳐 리뷰 ID와 연결했습니다. [대조 작업](https://github.com/Gooreum/slayer-insight/actions/runs/50512342281)에서 MATCH로 확인할 수 있습니다. 동일한 버전 확인 문구 중 12월 사례만 사용했습니다.
+Android와 iOS 제보, 공통 기획, OS 미확인 사례를 구분합니다. 출시 전후 비교에는 iOS 리뷰만 사용하며 Android는 버전별로 집계합니다. App Store 20건과 Google Play 한국어·영어 최신순 각 20건과 Reddit 6건, 디시인사이드 2건을 읽고 AI가 문제, 반례, 재현 절차와 개선안을 정리한 사전 분석본입니다. Google Play 14건은 공개 문구 대조를 거쳐 리뷰 ID와 연결했습니다. [대조 작업](https://github.com/Gooreum/slayer-insight/actions/runs/50512342281)에서 MATCH로 확인할 수 있습니다. 동일한 버전 확인 문구 중 12월 사례만 사용했습니다.
 
 data/brief.json은 근거와 제안을 분리합니다. brief.js는 원문 ID, 중복 링크, 날짜와 참조를 검사합니다. 기존 90일 키워드 집계와 심층 표본은 구분됩니다. 앱 내부 로그와 인과관계는 확인되지 않았습니다. 화면의 우선순위는 운영상 검토 순서입니다. 새 글이 자동으로 분석되지는 않습니다.
 
 # Slayer Insight · 공개 리뷰 모니터
-[데모](https://gooreum.github.io/slayer-insight/?v=5) / [수집 로그](https://github.com/Gooreum/slayer-insight/actions/runs/50511193805)
+[데모](https://gooreum.github.io/slayer-insight/?v=6) / [수집 로그](https://github.com/Gooreum/slayer-insight/actions/runs/50511193805)
 
 2026년 12월 20일 01:28 KST 수집 시작. 기준일을 포함한 90일(9월 22일부터) 스냅샷입니다. 12월 20일은 부분 집계이며, 이후 자동 갱신하지 않습니다.
 

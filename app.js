@@ -1,9 +1,8 @@
 async function start(){
-const [records,releases,community,bundle]=await Promise.all(['reviews','releases','community','brief'].map(async file=>{const r=await fetch('data/'+file+'.json?v=5');if(!r.ok)throw Error(file);return r.json()}));
+const [records,releases,community,bundle]=await Promise.all(['reviews','releases','community','brief'].map(async file=>{const r=await fetch('data/'+file+'.json?v=6');if(!r.ok)throw Error(file);return r.json()}));
 window.data=normalize(records);window.releases=releases;window.community=community;
-for(const v of [...new Set(data.map(x=>x.ver))].sort().reverse())$('version').add(new Option(v,v));
 verify(data);
-evidence=joinEvidence(bundle,records);cases=bundle.issues;
+evidence=joinEvidence(bundle,records);cases=bundle.issues;versions();
 for(const item of Object.values(evidence))if(item.rid){let x=data.find(x=>x.id===item.id);x.x=item.summary+' · '+x.x;x.quote=item.excerpt}
 render()
 }
@@ -20,11 +19,21 @@ let baseRows=[],page=6, active=-1, rows=[], groups=[],scope=-1;
 for(let [k,v] of Object.entries(markets))$('market').add(new Option(v,k));
 const count=(a,r)=>a.filter(x=>x.r===r).length;
 const tag=r=>'<span class=tag style="color:'+colors[r]+';background:'+colors[r]+'12">'+types[r]+'</span>';
-function row(x){return '<section><div class=row><small>'+x.id+' · '+x.source+' · '+markets[x.m]+' · '+(x.d.length===5?'연도 미표기 ':'')+x.d+'</small>'+tag(x.r)+'</div><small>★ '+x.star+' · 버전 '+x.ver+'</small><p>'+x.x+'</p>'+(x.quote?'<blockquote>'+x.quote+'</blockquote>':'')+'<div class=row><small>'+topics[x.t][0]+'</small><a target=_blank rel=noopener href="'+x.url+'">스토어 ↗</a></div></section>'}
+function row(x){return '<section><div class=row><small>'+x.id+' · '+x.os+' · '+x.source+' · '+markets[x.m]+' · '+(x.d.length===5?'연도 미표기 ':'')+x.d+'</small>'+tag(x.r)+'</div><small>★ '+x.star+' · 버전 '+x.ver+'</small><p>'+x.x+'</p>'+(x.quote?'<blockquote>'+x.quote+'</blockquote>':'')+'<div class=row><small>'+topics[x.t][0]+'</small><a target=_blank rel=noopener href="'+x.url+'">스토어 ↗</a></div></section>'}
 function go(n,s=-1){page=n;scope=s;render();$('tabs').scrollIntoView({block:'start'})}
 function focusTopic(i){active=i;render();if(innerWidth<761)$('detail').scrollIntoView()}
-function reset(){for(let id of ['market','tone','q','source','year','version'])$(id).value='';active=scope=-1;render()}
+function reset(){for(let id of ['market','tone','q','source','year','version'])$(id).value='';active=scope=-1;chosen=0;versions();render()}
+const stores=['','Google Play','App Store'];
+function versions(){
+ $('version').innerHTML='<option value="">전체 버전</option>';
+ for(const v of [...new Set(data.filter(x=>!$('source').value||x.source===$('source').value).map(x=>x.ver))].sort().reverse())$('version').add(new Option(v,v))
+}
+function switchOS(i){
+ $('source').value=stores[i];active=scope=chosen=-1;versions();render()
+}
 function render(){
+
+ $('platforms').innerHTML=['전체','Android','iOS'].map((name,i)=>'<button aria-pressed="'+($('source').value===stores[i])+'" onclick="switchOS('+i+')">'+name+'</button>').join('');
  baseRows=data.filter(x=>(!$("source").value||x.source===$("source").value)&&(!$("version").value||x.ver===$("version").value)&&(!$('market').value||x.m===$('market').value)&&(!$('tone').value||x.r===+$('tone').value)&&x.x.toLowerCase().includes($('q').value.trim().toLowerCase()));
  rows=recent(baseRows,+$("year").value||90);
  groups=topics.map((t,i)=>({i,a:rows.filter(x=>x.t===i)})).filter(g=>g.a.length).sort((a,b)=>count(b.a,2)-count(a.a,2)||count(b.a,1)-count(a.a,1)||b.a.length-a.a.length);
@@ -52,7 +61,7 @@ function render(){
 function cell(m,i){$('market').value=m;active=i;go(1,i)}
 function calc(){let [b,t,n]=['base','trial','size'].map(k=>+($(k+'V').textContent=$(k).value)),d=+(t-b).toFixed(1);$('out').innerHTML='<b class=num>'+(d>0?'+':'')+d+'%p</b><br>대조군 '+Math.round(n*b/100)+'명 → 실험군 '+Math.round(n*t/100)+'명<br>예상 '+Math.round(n*Math.abs(d)/100)+'명 '+(d>0?'증가':d<0?'감소':'차이')}
 function save(file,txt){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:file.endsWith('csv')?'text/csv':'text/plain'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-function download(){save('reviews.csv',['ID,출처,지역,표기일,주제,별점,버전,키워드,URL',...rows.filter(x=>scope<0||scope===x.t).map(x=>[x.id,x.source,markets[x.m],x.d,topics[x.t][0],String(x.star),x.ver,x.x,x.url].map(v=>'"'+v.replaceAll('"','""')+'"').join(','))].join('\n'))}
+function download(){save('reviews.csv',['ID,OS,출처,지역,표기일,주제,별점,버전,키워드,URL',...rows.filter(x=>scope<0||scope===x.t).map(x=>[x.id,x.os,x.source,markets[x.m],x.d,topics[x.t][0],String(x.star),x.ver,x.x,x.url].map(v=>'"'+v.replaceAll('"','""')+'"').join(','))].join('\n'))}
 function brief(){let [n,t,h,l,i,m,g]=topics[active];save('experiment.txt',[n,t,h,'사전 확인 '+l,'실험군 '+i,'핵심 지표 '+m,'보호 지표 '+g,'가상 시나리오 · 실제 결과 아님','그룹별 '+$('size').value+'명, 대조군 '+$('base').value+'%, 실험군 '+$('trial').value+'%',$('out').innerText,'참고 사례 · 과거 선별 표본',...rows.filter(x=>x.t===active).map(x=>x.id+' '+markets[x.m]+' '+x.d+' '+x.x)].join('\n'))}
 for(let id of ['market','tone','q','source','year','version'])$(id).oninput=()=>{active=scope=-1;render()};
 $('clear').onclick=reset;start().catch(e=>{$('view').textContent='데이터 로딩 실패 · 새로고침해 주세요.';console.error(e)})

@@ -9,16 +9,24 @@ for(let f of ['engine','dashboard','brief','app'])run(fs.readFileSync(f+'.js','u
 ctx.community=JSON.parse(fs.readFileSync('data/community.json'));
 ctx.bundle=JSON.parse(fs.readFileSync('data/brief.json'));
 run('var data=normalize(records);verify(data);evidence=joinEvidence(bundle,records);cases=bundle.issues;render()');
-assert.equal(run('Object.keys(evidence).length'),22);
-assert.equal(run('Object.values(evidence).filter(r=>r.rid).length'),14);
-assert(nodes.view.innerHTML.includes('6건 중 4건'));
+assert.equal(run('Object.keys(evidence).length'),42);
+assert.equal(run('Object.values(evidence).filter(r=>r.rid).length'),34);
+assert(nodes.view.innerHTML.includes('6건 중 5건'));
 assert.throws(()=>run('joinEvidence({...bundle, entries:{}},records)'));
-for(let i=0;i<5;i++){
+for(let i=0;i<8;i++){
  run('chosen='+i+';drawBrief()');
  assert(nodes.view.innerHTML.includes(ctx.bundle.issues[i].action));
  assert(run('issueText(cases[chosen])').includes('https://'));
 }
-run('go(3)');
+for(const [i,os,n] of [[1,'Android',236],[2,'iOS',20]]){
+ run('go(6);switchOS('+i+')');
+ assert.equal(run('cases[chosen].area'),os);
+ assert(nodes.view.innerHTML.includes('공통 기획'));
+ run('go(4)');assert.equal(run('rows.length'),n);
+ assert.equal(nodes.view.innerHTML.includes('출시 전후 리뷰'),i===2);
+ assert.equal(nodes.view.innerHTML.includes('버전별 리뷰'),i===1);
+}
+run('switchOS(0);go(3)');
 for(let [days,n,low] of [[7,17,6],[30,76,18],[90,256,57]]){
  nodes.year.value=String(days);run('render()');assert.equal(run('rows.length'),n);assert.equal(run('count(rows,2)'),low)
 }
