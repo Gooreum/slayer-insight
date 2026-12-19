@@ -109,7 +109,14 @@ for(const change of ['m.start=m.date','m.boards[1].listedComments++','m.boards[0
 ctx.scenariosFixture=[{key:'t',official:true,comments:[1,2].map(n=>({key:'c'+n,problem:['daily','request','unknown'],src:'네이버 카페',excerpt:'<img>',date:'2026-12-01',url:'https://m.cafe.naver.com/slayergear2/1'}))}];
 const report=run("problemReport('전체',scenariosFixture,memberFile)");
 
-assert(report.includes('195건 중 101건')&&report.includes('게시글 1개에 달린 댓글 2건')&&report.includes('건의 2')&&!report.includes('<img>'));
+assert(report.includes('공지 댓글 2건')&&!report.includes('<img>'));
+const combined=run("aggregateOpinions([...scenariosFixture,{src:'Android',codes:['M','F']},{src:'iOS',codes:['M']},{comments:[],official:false,codes:['M']}],memberFile)");
+assert.equal(combined.all,1001);
+const equipment=combined.rows.find(r=>r.k==='M');
+assert.deepEqual([...equipment.counts],[1,1,0,0,101,167]);
+assert.equal(equipment.n,270);
+assert.equal(combined.rows.find(r=>r.k==='T').n,4);
+assert.equal(combined.matched,combined.rows.reduce((n,r)=>n+r.counts.reduce((a,b)=>a+b,0),0));
 assert(run("problemReport('iOS',[],null)").includes('없어요.'));
 
 const home=fs.readFileSync('index.html','utf8');
