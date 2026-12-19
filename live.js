@@ -12,17 +12,17 @@ function validateFeed(f){
  if(new Set(f.docs.map(d=>d.key)).size!==f.docs.length)throw Error('duplicate');
  for(const d of f.docs)if(!d.key||!Array.isArray(d.codes)||!d.codes.length||!d.codes.every(k=>Object.hasOwn(plans,k)))throw Error('coverage');
  for(const s of Object.keys(hosts))if(f.counts[s]!==f.docs.filter(d=>d.src===s).length)throw Error('count');
- return f
+ cafeThreads(f);return f
 }
 async function loadLive(){
  try{
   const r=await fetch(feedUrl,{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw Error('fetch');
   feed=validateFeed(await r.json());
-  try{localStorage.setItem('brief11',JSON.stringify(feed))}catch{}
+  try{localStorage.setItem('brief12',JSON.stringify(feed))}catch{}
  }catch{
   feedError=true;
-  try{feed=validateFeed(JSON.parse(localStorage.getItem('brief11')))}catch{}
+  try{feed=validateFeed(JSON.parse(localStorage.getItem('brief12')))}catch{}
  }
  if(page===7)drawLive()
 }
@@ -54,18 +54,22 @@ function rankIssues(docs){
  }).filter(x=>x.n).sort((a,b)=>b.score-a.score||b.n-a.n||a.k.localeCompare(b.k))
 }
 function issuePanel(g,i,total){
- const split=Object.keys(feed.counts).map(s=>[s,g.refs.filter(r=>r.src===s).length]).filter(x=>x[1]);
+ const split=Object.keys({...feed.counts,[cafeName]:0}).map(s=>[s,g.refs.filter(r=>r.src===s).length]).filter(x=>x[1]);
  const share=(100*g.n/total).toFixed(1);
  const both=['Android','iOS'].every(os=>g.refs.some(d=>d.src===os));
- return '<details class=issue><summary><div class=row><b>'+(i+1)+'위　'+g.title+'</b><strong>'+g.n+'건 · '+share+'%</strong></div><div class=track><div style="width:'+share+'%"></div></div><small>'+(both?'두 OS 공통 언급　':'')+split.map(([s,n])=>esc(s)+' '+n+'/'+feed.counts[s]+'건').join('　')+'　·　'+g.score+'점</small></summary>'+
- '<p>언급 '+g.n+'건 × 영향도 '+g.w+' + 저평점 '+g.low+'건 = '+g.score+'점</p><div class=proposal><h3>개선 실험</h3>'+g.action+'<h3>확인할 지표</h3>'+g.metric+'</div><h3>근거 '+g.n+'건</h3>'+g.refs.map(liveProof).join('')+'</details>'
+ return '<details class=issue><summary><div class=row><b>'+(i+1)+'위　'+g.title+'</b><strong>'+g.n+'건 · '+share+'%</strong></div><div class=track><div style="width:'+share+'%"></div></div><small>'+(both?'두 OS 공통 언급　':'')+split.map(([s,n])=>esc(s)+' '+n+'/'+(feed.counts[s]??feed.cafe.threads.length)+'건').join('　')+'　·　'+g.score+'점</small></summary>'+
+ '<p>언급 '+g.n+'건 × 영향도 '+g.w+' + 저평점 '+g.low+'건 = '+g.score+'점</p><div class=proposal><h3>개선 실험</h3>'+g.action+'<h3>확인할 지표</h3>'+g.metric+'</div><h3>근거 '+g.n+'건</h3>'+g.refs.map(d=>d.comments?cafeProof(d,g.k):liveProof(d)).join('')+'</details>'
 }
 let orderByCount=false;
 function setRanking(byCount){orderByCount=byCount;drawLive()}
 function drawLive(){
  const f=feed,os=['전체','Android','iOS'][stores.indexOf($('source').value)];
  if(!f){$('view').innerHTML='<article>'+(feedError?'최근 보고서를 불러오지 못했습니다. <button onclick="go(6)">기존 분석 보기</button>':'전체 분석 결과를 불러오는 중…')+'</article>';return}
- const docs=f.docs.map(reconcile).filter(d=>os==='전체'||d.src===os);
+ const normal=f.docs.map(reconcile).filter(d=>os==='전체'||d.src===os);
+ const threads=os==='전체'?cafeThreads(f):[];
+ const docs=normal.concat(threads);
+ const replies=threads.reduce((n,t)=>n+t.comments.length,0);
+ const analyzed=docs.length+replies;
  const ranked=rankIssues(docs),repeated=ranked.filter(g=>g.n>=2),single=ranked.filter(g=>g.n===1);
  if(orderByCount)repeated.sort((a,b)=>b.n-a.n||b.score-a.score);
  const stamp=s=>esc(s.slice(0,16).replace('T',' '));
@@ -73,14 +77,15 @@ function drawLive(){
  const summary=repeated[0];
  const coverage=Object.entries(f.counts).map(([s,n])=>esc(s)+' '+n+'건').join('　');
  const audit=Object.entries(f.audit).sort().map(([m,a])=>'<section class=row><b>'+esc(m.toUpperCase())+'</b><small>조회 '+esc(a.total)+' · 기간 이전 '+esc(a.older)+' · 최근 '+esc(a.recent)+' · 짧은 글 '+esc(a.short)+'</small></section>').join('');
- $('view').innerHTML='<article class="hero heads"><small>최근 30일　/　'+os+'　·　AI 분류 '+docs.length+' / '+docs.length+'건</small><h2>'+(summary?summary.title+' · '+summary.n+'건':'두 번 이상 언급된 주제가 없습니다')+'</h2><p>반복 주제 '+repeated.length+'개　·　단일 제보 '+single.length+'개<br>전체 수집 '+coverage+'</p><div class=row><span>수집 '+stamp(f.checked)+'　·　집계 '+stamp(f.analyzed)+' KST</span><a style="color:white" target=_blank rel=noopener href="'+workflow+'/runs/'+esc(f.run)+'">실행 기록 ↗</a></div></article>'+
+ $('view').innerHTML='<article class="hero heads"><small>최근 30일　/　'+os+'　·　AI 분류 '+analyzed+' / '+analyzed+'건</small><h2>'+(summary?summary.title+' · '+summary.n+'건':'두 번 이상 언급된 주제가 없습니다')+'</h2><p>반복 주제 '+repeated.length+'개　·　단일 제보 '+single.length+'개<br>전체 수집 '+coverage+(f.cafe?'　카페 본문 '+f.cafe.threads.length+'건 · 댓글 '+f.cafe.threads.reduce((n,t)=>n+t.comments.length,0)+'건':'')+'</p><div class=row><span>수집 '+stamp(f.checked)+'　·　집계 '+stamp(f.analyzed)+' KST</span><a style="color:white" target=_blank rel=noopener href="'+workflow+'/runs/'+esc(f.run)+'">실행 기록 ↗</a></div></article>'+
  (feedError||Date.now()-Date.parse(f.checked)>36*3600000?'<div class=uncertain>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</div>':'')+
  (errors.length?'<p>수집 오류 · '+errors.join(', ')+'</p>':'')+
- '<article class=liveCard><h2>반복 문제와 요청</h2><p>선택한 글 '+docs.length+'건 기준입니다. 같은 주제가 양쪽 스토어에서 나와도 원인이 같은지는 별도 확인이 필요합니다.</p><details><summary>우선순위와 AI 분류 기준</summary><p>언급 글 수 × 영향도 + 1–2점 글 수. 접속·결제 장애 등은 3, 진행·조작 불편은 2, 안내·기능 요청은 1을 적용했습니다. 동점은 언급 수 순입니다. 단일 제보는 따로 표시합니다.</p><p>'+esc(f.model)+'이 원문별로 복수 주제를 분류합니다. 이 중 '+docs.filter(d=>d.initial).length+'건은 발췌 검토 또는 언어 표현 확인 후 조정했습니다. 전체 분류 내역에서 전후를 확인할 수 있습니다. 한 글은 같은 주제에 한 번만 집계하며 비율 합이 100%를 넘을 수 있습니다. 질문도 포함해 장애 발생률과는 다릅니다. 개선 실험과 지표는 주제별로 미리 작성한 제안입니다.</p></details>'+
+ (threads.length?cafePanel(threads,f.cafe.stats):'')+
+ '<article class=liveCard><h2>반복 문제와 요청</h2><p>선택한 글 '+docs.length+'건 기준입니다. 댓글은 원글 단위로 묶습니다. 같은 주제가 양쪽 스토어에서 나와도 원인이 같은지는 별도 확인이 필요합니다.</p><details><summary>우선순위와 AI 분류 기준</summary><p>언급 글 수 × 영향도 + 1–2점 글 수. 접속·결제 장애 등은 3, 진행·조작 불편은 2, 안내·기능 요청은 1을 적용했습니다. 동점은 언급 수 순입니다. 단일 제보는 따로 표시합니다.</p><p>'+esc(f.model)+'이 원문별로 복수 주제를 분류합니다. 이 중 '+docs.filter(d=>d.initial).length+'건은 발췌 검토 또는 언어 표현 확인 후 조정했습니다. 전체 분류 내역에서 전후를 확인할 수 있습니다. 한 글은 같은 주제에 한 번만 집계하며 비율 합이 100%를 넘을 수 있습니다. 질문도 포함해 장애 발생률과는 다릅니다. 개선 실험과 지표는 주제별로 미리 작성한 제안입니다.</p></details>'+
  '<div class=ordering><button onclick="setRanking(false)" aria-pressed="'+!orderByCount+'">우선순위순</button><button onclick="setRanking(true)" aria-pressed="'+orderByCount+'">빈도순</button></div>'+
  (repeated.map((g,i)=>issuePanel(g,i,docs.length)).join('')||'<p>반복 사례 없음</p>')+'</article>'+
  '<article class=liveCard><details><summary>단일 제보 '+single.length+'개 · 별도 검토</summary>'+single.map((g,i)=>issuePanel(g,i,docs.length)).join('')+'</details>'+
- '<details><summary>분류 내역 전체 '+docs.length+'건 · 원문 링크</summary>'+docs.map(d=>'<div class=proof><b>'+d.codes.map(k=>plans[k][0]).join(' / ')+'</b>'+(d.initial?'<p>'+d.reason+' · AI 최초 분류 '+d.initial.map(k=>plans[k][0]).join(' / ')+'</p>':'')+liveProof(d)+'</div>').join('')+'</details>'+
+ '<details><summary>스토어·기타 커뮤니티 '+normal.length+'건 · 원문 링크</summary>'+normal.map(d=>'<div class=proof><b>'+d.codes.map(k=>plans[k][0]).join(' / ')+'</b>'+(d.initial?'<p>'+d.reason+' · AI 최초 분류 '+d.initial.map(k=>plans[k][0]).join(' / ')+'</p>':'')+liveProof(d)+'</div>').join('')+'</details>'+
  '<details><summary>iOS 수집 내역 · '+f.counts.iOS+'건</summary><p>App Store 공개 글의 작성·수정 시각 기준입니다. 별점만 있는 평가는 포함하지 않습니다. 최근 건수는 ID 중복 제거 전이며 6자 미만 글도 포함합니다.</p>'+audit+'</details>'+
- '<details><summary>자동 갱신 범위와 한계</summary><p>매일 07:17 KST 예정. App Store 16개 지역 최대 10페이지, Google Play 8개 지역 최신 100건씩, 디시인사이드 목록 첫 페이지, Reddit RSS 최신 25건을 조회합니다. 공개 피드에 없는 글은 집계되지 않습니다.</p><p>동일 ID는 한 번만 처리합니다. 긴 글은 나눠 끝까지 분류합니다. 이번 실행에서 '+esc(f.fresh)+'건을 새로 분석하고 '+(f.docs.length-f.fresh)+'건은 내용이 같은 이전 결과를 사용했습니다. 화면에는 앞 105자까지 표시합니다. 다른 탭은 2026년 12월 20일 고정 표본입니다.</p></details></article>'
+ '<details><summary>자동 갱신 범위와 한계</summary><p>매일 07:17 KST 예정. App Store 16개 지역 최대 10페이지, Google Play 8개 지역 최신 100건씩, 디시인사이드 목록 첫 페이지, Reddit RSS 최신 25건을 조회합니다. 공개 피드에 없는 글은 집계되지 않습니다.</p><p>동일 ID는 한 번만 처리합니다. 긴 글은 나눠 끝까지 분류합니다. 카페 외 자료 중 '+esc(f.fresh)+'건을 새로 분석하고 '+(f.docs.length-f.fresh)+'건은 내용이 같은 이전 결과를 사용했습니다. 화면에는 앞 105자까지 표시합니다. 다른 탭은 2026년 12월 20일 고정 표본입니다.</p></details></article>'
 }
