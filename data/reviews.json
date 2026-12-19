@@ -1,0 +1,518 @@
+[
+ {
+  "id": "R01",
+  "m": "kr",
+  "d": "2023-05-04",
+  "t": 0,
+  "r": 2,
+  "x": "기기 변경 후 연동 계정으로 접속했지만 진행 기록이 초기화돼 복구를 요청했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/kr/app/slayer-legend/id1635712706?see-all=reviews"
+ },
+ {
+  "id": "R02",
+  "m": "kr",
+  "d": "02-08",
+  "t": 1,
+  "r": 2,
+  "x": "빛의 검 제작용으로 모은 데몬 슬레이어 네 개를 다른 스킬에 사용해 복구를 요청했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/kr/app/slayer-legend/id1635712706?see-all=reviews"
+ },
+ {
+  "id": "R03",
+  "m": "kr",
+  "d": "2025-08-24",
+  "t": 4,
+  "r": 0,
+  "x": "새 콘텐츠와 이벤트가 꾸준히 추가되는 점을 장기 플레이 이유로 꼽았다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/kr/app/slayer-legend/id1635712706?see-all=reviews"
+ },
+ {
+  "id": "R04",
+  "m": "kr",
+  "d": "04-16",
+  "t": 4,
+  "r": 0,
+  "x": "복귀해도 진행도에 따라 콘텐츠가 열려 부담을 덜 느꼈다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/kr/app/slayer-legend/id1635712706?see-all=reviews"
+ },
+ {
+  "id": "R05",
+  "m": "kr",
+  "d": "2023-12-02",
+  "t": 3,
+  "r": 0,
+  "x": "시간을 들여 재화를 모을 수 있어 결제 압박이 적다고 봤다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/kr/app/slayer-legend/id1635712706?see-all=reviews"
+ },
+ {
+  "id": "R06",
+  "m": "kr",
+  "d": "2024-02-18",
+  "t": 3,
+  "r": 0,
+  "x": "소액 결제와 꾸준한 플레이로 일 년 가까이 성장한 경험을 긍정적으로 평가했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/kr/app/slayer-legend/id1635712706?see-all=reviews"
+ },
+ {
+  "id": "R07",
+  "m": "us",
+  "d": "2023-05-16",
+  "t": 3,
+  "r": 0,
+  "x": "패키지 구성과 방치 보상의 가치를 높게 평가했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/us/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R08",
+  "m": "us",
+  "d": "2023-01-14",
+  "t": 1,
+  "r": 1,
+  "x": "던전에 들어간 뒤에야 적합한 스킬을 알 수 있다며 설명과 가방 UI 개선을 요청했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/us/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R09",
+  "m": "us",
+  "d": "2024-01-05",
+  "t": 4,
+  "r": 1,
+  "x": "전투와 육성은 만족하지만 이야기 전개가 빈약하다고 느꼈다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/us/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R10",
+  "m": "us",
+  "d": "2022-11-06",
+  "t": 3,
+  "r": 1,
+  "x": "광고 제거 결제 후에도 1~2주가 지나면 반복 플레이 부담이 커진다고 했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/us/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R11",
+  "m": "au",
+  "d": "06-04",
+  "t": 4,
+  "r": 0,
+  "x": "강한 자극 없이도 자주 돌아오는 게임이라고 평가했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/au/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R12",
+  "m": "au",
+  "d": "06-18",
+  "t": 3,
+  "r": 1,
+  "x": "꾸미기 선택지를 늘리도록 보석으로 의상을 구매하는 기능을 요청했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/au/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R13",
+  "m": "au",
+  "d": "2022-12-28",
+  "t": 0,
+  "r": 2,
+  "x": "업데이트 후 로그아웃되고 재접속이 되지 않는다고 신고했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/au/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R14",
+  "m": "au",
+  "d": "2022-10-08",
+  "t": 1,
+  "r": 1,
+  "x": "채팅이 작동하지 않아 진행 조건이 있는지 물었다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/au/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R15",
+  "m": "jp",
+  "d": "2023-06-20",
+  "t": 3,
+  "r": 0,
+  "x": "중복 아이템 합성과 초반 뽑기 기회에 만족했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/jp/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R16",
+  "m": "jp",
+  "d": "2023-01-26",
+  "t": 1,
+  "r": 1,
+  "x": "글자가 작아 읽기 어렵지만 적응한 뒤에는 성장 흐름을 즐겼다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/jp/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R17",
+  "m": "jp",
+  "d": "2022-12-12",
+  "t": 2,
+  "r": 2,
+  "x": "업데이트 버튼과 공식 안내를 찾기 어렵다고 했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/jp/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R18",
+  "m": "jp",
+  "d": "2023-01-24",
+  "t": 2,
+  "r": 2,
+  "x": "광고 재생 중 앱이 종료돼 버프와 재화 획득에 불편을 겪었다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/jp/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R19",
+  "m": "de",
+  "d": "2024-02-06",
+  "t": 2,
+  "r": 2,
+  "x": "앱이 더 이상 열리지 않아 삭제를 고려한다고 했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/de/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R20",
+  "m": "de",
+  "d": "2025-01-07",
+  "t": 4,
+  "r": 1,
+  "x": "다른 유저와 교류할 수 있는 클랜 기능을 요청했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/de/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R21",
+  "m": "de",
+  "d": "2024-03-15",
+  "t": 3,
+  "r": 0,
+  "x": "다양한 육성 방식과 초반 성취 속도를 긍정적으로 평가했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/de/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R22",
+  "m": "de",
+  "d": "2024-02-06",
+  "t": 4,
+  "r": 0,
+  "x": "평소 방치형 게임을 선호하지 않지만 다양한 선택지에 만족했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/de/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R23",
+  "m": "ca",
+  "d": "06-29",
+  "t": 4,
+  "r": 0,
+  "x": "전반적인 플레이 경험에 만족하며 추천했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/ca/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R24",
+  "m": "ca",
+  "d": "01-02",
+  "t": 0,
+  "r": 2,
+  "x": "별도 계정 생성과 약관에 부담을 느껴 설치 직후 삭제했다고 밝혔다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/ca/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R25",
+  "m": "ca",
+  "d": "05-02",
+  "t": 4,
+  "r": 0,
+  "x": "몰입도가 높다며 추천했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/ca/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R26",
+  "m": "ca",
+  "d": "03-01",
+  "t": 4,
+  "r": 0,
+  "x": "처음엔 반신반의했지만 몇 시간 동안 계속 플레이했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/ca/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R27",
+  "m": "gb",
+  "d": "2024-02-21",
+  "t": 3,
+  "r": 0,
+  "x": "장비 제작과 제한된 던전 도전을 포함한 성장 구조에 만족했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/gb/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R28",
+  "m": "gb",
+  "d": "2023-05-31",
+  "t": 4,
+  "r": 0,
+  "x": "찾던 던전 RPG에 가깝다며 게임 전반을 호평했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/gb/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R29",
+  "m": "gb",
+  "d": "2025-09-02",
+  "t": 4,
+  "r": 0,
+  "x": "설치 직후부터 긍정적인 첫인상을 받았다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/gb/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R30",
+  "m": "gb",
+  "d": "2025-11-06",
+  "t": 4,
+  "r": 0,
+  "x": "몇 주 동안 플레이할 만큼 재미있다고 평가했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/gb/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R31",
+  "m": "in",
+  "d": "2024-06-30",
+  "t": 3,
+  "r": 0,
+  "x": "첫 한 시간 동안 광고 부담 없이 성장과 균형에 만족했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/in/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R32",
+  "m": "in",
+  "d": "2024-06-26",
+  "t": 4,
+  "r": 0,
+  "x": "세 달간 플레이한 유저로서 방치형 RPG로 높이 평가했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/in/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R33",
+  "m": "in",
+  "d": "2023-07-08",
+  "t": 3,
+  "r": 0,
+  "x": "첫날 얻은 캐릭터에 만족했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/in/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R34",
+  "m": "in",
+  "d": "2023-03-31",
+  "t": 4,
+  "r": 0,
+  "x": "게임을 호평하며 개발팀을 응원했다.",
+  "source": "App Store",
+  "url": "https://apps.apple.com/in/app/slayer-legend/id1635712706"
+ },
+ {
+  "id": "R35",
+  "m": "us",
+  "d": "2023-01-06",
+  "t": 3,
+  "r": 1,
+  "x": "재화 지급은 넉넉하지만 전반적으로 성장이 느리고 기기를 켜 두는 방식이 부담스럽다고 했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=en_US",
+  "quote": "progression pacing is all over the place"
+ },
+ {
+  "id": "R36",
+  "m": "us",
+  "d": "2023-01-06",
+  "t": 3,
+  "r": 1,
+  "x": "초반과 달리 고레벨에서는 뽑기 운에 따라 성장이 멈춘다고 느꼈다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=en_US",
+  "quote": "a bit of a halt"
+ },
+ {
+  "id": "R37",
+  "m": "us",
+  "d": "2023-01-10",
+  "t": 1,
+  "r": 1,
+  "x": "스테이지 보스 도전 중 나가기 버튼을 요청했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=en_US",
+  "quote": "add a quit button"
+ },
+ {
+  "id": "R38",
+  "m": "kr",
+  "d": "2026-09-22",
+  "t": 3,
+  "r": 0,
+  "x": "광고 제거 외에는 거의 결제하지 않고 오랜 기간 플레이했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=ko",
+  "quote": "광고제거 정도 외에는 거의 무과금"
+ },
+ {
+  "id": "R39",
+  "m": "kr",
+  "d": "2026-09-26",
+  "t": 1,
+  "r": 1,
+  "x": "재화가 부족할 때 어떤 메뉴에서 무기를 강화해야 하는지 찾기 어려웠다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=ko",
+  "quote": "어떻게 어디로들어가야 하는지 안보이는데"
+ },
+ {
+  "id": "R40",
+  "m": "kr",
+  "d": "2026-10-31",
+  "t": 1,
+  "r": 1,
+  "x": "스탯 일괄 강화와 승급 옵션 자동 설정 기능을 요청했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=ko",
+  "quote": "100단위로 할수있으면"
+ },
+ {
+  "id": "R41",
+  "m": "jp",
+  "d": "2026-08-08",
+  "t": 3,
+  "r": 1,
+  "x": "보스의 넉백 때문에 스킬 연계 타이밍이 어긋난다고 설명했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=ja",
+  "quote": "ノックバックがスキルのタイミングを狂わせる"
+ },
+ {
+  "id": "R42",
+  "m": "jp",
+  "d": "2026-08-04",
+  "t": 2,
+  "r": 2,
+  "x": "실행 수십 초 만에 앱이 반복 종료된다고 보고했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=ja",
+  "quote": "起動して数十秒で落ちる"
+ },
+ {
+  "id": "R43",
+  "m": "jp",
+  "d": "2026-07-22",
+  "t": 2,
+  "r": 2,
+  "x": "실행 직후와 상점 진입 시 화면이 멈춘다고 보고했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=ja",
+  "quote": "起動直後のフリーズがある"
+ },
+ {
+  "id": "R44",
+  "m": "de",
+  "d": "2026-04-23",
+  "t": 3,
+  "r": 1,
+  "x": "몇 주 뒤 반복성이 커지고 빠른 성장에는 결제가 필요하다고 느꼈다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=de",
+  "quote": "nach ein paar Wochen sehr eintönig"
+ },
+ {
+  "id": "R45",
+  "m": "de",
+  "d": "2026-07-29",
+  "t": 3,
+  "r": 0,
+  "x": "방치형 플레이에 만족했고 광고 제거 결제만으로 충분하다고 평가했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=de",
+  "quote": "Werbung wegkaufen reicht aus"
+ },
+ {
+  "id": "R46",
+  "m": "de",
+  "d": "2026-03-03",
+  "t": 3,
+  "r": 1,
+  "x": "레벨 1000까지 약 세 달이 걸렸다며 성장에 인내가 필요하다고 했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=de",
+  "quote": "eine Frage der Zeit"
+ },
+ {
+  "id": "R47",
+  "m": "en",
+  "d": "2025-08-04",
+  "t": 3,
+  "r": 0,
+  "x": "지속적으로 성장하는 경험을 높게 평가했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=en",
+  "quote": "constantly progressing"
+ },
+ {
+  "id": "R48",
+  "m": "en",
+  "d": "2026-11-22",
+  "t": 3,
+  "r": 1,
+  "x": "처음에는 즐겁지만 반복 플레이에 드는 시간이 점차 늘어난다고 했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=en",
+  "quote": "the grind becomes really time"
+ },
+ {
+  "id": "R49",
+  "m": "en",
+  "d": "2026-11-03",
+  "t": 3,
+  "r": 1,
+  "x": "초반과 달리 후반 성장 속도가 크게 느려졌다고 평가했다.",
+  "source": "Google Play",
+  "url": "https://play.google.com/store/apps/details?id=com.gear2.growslayer&hl=en",
+  "quote": "slows to a crawl"
+ },
+ {
+  "id": "R50",
+  "m": "en",
+  "d": "2026-07-19",
+  "t": 3,
+  "r": 1,
+  "x": "며칠씩 한 구간에 머물고 일주일간 재화를 모아도 약 10단계만 올라간다며 조언을 구했다.",
+  "source": "Reddit",
+  "url": "https://www.reddit.com/r/SlayerLegend/comments/1v13id8/any_tips/",
+  "quote": "stuck at certain stages for 3-4 days"
+ }
+]

@@ -1,88 +1,9 @@
 <!doctype html><html lang="ko"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slayer Insight · 라이브 운영 리서치</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#17283e;font:15px/1.6 system-ui,sans-serif;word-break:keep-all}header{background:#102238;color:white}main,header>div{max-width:1220px;margin:auto;padding:20px 28px}.row,nav,.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}strong{font-size:20px;letter-spacing:-.7px}em{font-style:normal;color:#69edd1}small,label,p{color:#586a81}header small{color:#b5c8dc}small{font-size:13px}button,input,select{font:inherit;border:1px solid #dbe1e9;background:white;color:inherit;border-radius:9px;padding:9px 13px;max-width:100%;min-height:44px}button,select,summary{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#14776f;background:#eefbf6;color:#08675b}button.primary{background:#076b62;color:white;border:none}h1,h2,h3{letter-spacing:-.7px;line-height:1.35;margin:12px 0}h1{font-size:29px}h2{font-size:21px}h3{font-size:16px}p{margin:5px 0 16px}nav{gap:4px;border-bottom:1px solid #d5dde7;margin-bottom:18px}nav button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;font-weight:650;color:#54667d}nav button[aria-pressed=true]{background:none}.filters{margin:18px 0}.filters input{flex:1;min-width:140px}.stats,.split{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}article,.stats div{background:white;border:1px solid #e1e6ee;border-radius:15px;padding:21px;min-width:0}.stats div{padding:14px 20px}.stats b{display:block;font-size:27px;font-variant-numeric:tabular-nums}.split{grid-template-columns:1fr 1.25fr;margin:16px 0}.bar{width:100%;text-align:left;margin-top:9px;padding:12px;border-color:transparent;background:#f7f9fc}.track{display:flex;height:8px;background:#e6ebf1;border-radius:6px;overflow:hidden;margin:10px 0 2px}.track i{display:block}.tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:650}.legend{font-size:13px;margin:14px 0}.note{background:#eef4fa;padding:14px;border-radius:10px;margin:14px 0}section{padding:13px 0;border-top:1px solid #e1e7ec}section p{margin:6px 0;color:#283c52}a{color:#076b62;text-decoration:none;font-size:13px}details{margin:16px 0}summary{font-weight:bold;padding:8px 0}input[type=range]{width:100%;accent-color:#08776b;padding:0}.num{font-size:24px;color:#076b62}footer{padding:15px 0 34px}table{width:100%;font-size:13px;border-spacing:4px;text-align:center;table-layout:fixed}td button{width:100%;min-height:34px;padding:0;border:0;border-radius:5px}td,th{padding:0}th:first-child{width:68px}#matrix{margin-bottom:16px}#matrix h2{margin-top:0}[hidden]{display:none!important}
-@media(max-width:760px){main,header>div{padding:14px}.stats{grid-template-columns:1fr 1fr;gap:8px}.stats div,article{padding:14px}.split{grid-template-columns:1fr;gap:10px}h1{font-size:24px}.filters{gap:6px}.filters select,input,button{font-size:16px;padding:8px}.filters input{flex-basis:60%}nav button{flex:1;font-size:14px;padding:7px 2px}.stats b{font-size:23px}.bar{padding:9px;margin-top:4px}.legend{margin:7px 0}table{border-spacing:2px;font-size:11px}th:first-child{width:48px}td button{font-size:12px;min-height:38px}header small{font-size:11px}}
-</style>
+<link rel="stylesheet" href="style.css?v=3">
 <header><div class=row><strong><em>◈</em> Slayer Insight</strong><small>슬레이어 키우기　/　비공식 데모</small></div></header>
-<main><h1>어떤 유저 경험부터 확인할까요?</h1><p>App Store 리뷰 34건을 AI로 사전 분류했습니다. 선별한 과거 사례이며 현재 장애나 전체 유저 비율을 뜻하지 않습니다.</p>
+<main><h1>라이브 운영 리포트</h1><p>스토어 리뷰 49건과 커뮤니티 글 1건을 AI로 사전 분류했습니다. 선별한 과거 사례이며 현재 장애나 전체 유저 비율을 뜻하지 않습니다.</p>
 <nav id=tabs></nav>
-<div class=filters><select id=market aria-label="스토어"><option value="">전체 스토어</option></select><select id=tone aria-label="분류"><option value="">전체 반응</option><option value=2>이용 차질</option><option value=1>개선 의견</option><option value=0>긍정</option></select><input type=search id=q placeholder="요약 검색 · 광고, 복귀, 계정" aria-label="요약 검색"><button id=clear>초기화</button></div>
-<div id=stats class=stats></div><div id=view></div>
-<footer><details><summary>데이터 출처와 분석 기준</summary><p>한국 6건과 해외 7개 스토어 각 4건을 선별해 한국어로 요약했습니다. 국가는 스토어 기준이며 작성자의 국적과 다를 수 있습니다. 연도가 없는 날짜는 원문 표기를 따릅니다. 스토어 링크는 리뷰가 노출된 앱 페이지로 연결되며 목록은 바뀔 수 있습니다.</p><p>한 건마다 주요 주제와 반응을 하나씩 부여했습니다. 이용 중단·복구 요청은 이용 차질, 불편 언급이나 기능 요청은 개선 의견으로 분류했습니다. 기본 정렬은 이용 차질 건수, 동률이면 개선 의견 건수 순입니다. 제안과 가상 실험은 검증 전입니다.</p></details><small>SLAYER INSIGHT　 /　 02　 ·　 라이브 운영 리서치</small></footer></main>
-<script>
-const data=`kr|2023-05-04|0|2|기기 변경 후 연동 계정으로 접속했지만 진행 기록이 초기화돼 복구를 요청했다.
-kr|02-08|1|2|빛의 검 제작용으로 모은 데몬 슬레이어 네 개를 다른 스킬에 사용해 복구를 요청했다.
-kr|2025-08-24|4|0|새 콘텐츠와 이벤트가 꾸준히 추가되는 점을 장기 플레이 이유로 꼽았다.
-kr|04-16|4|0|복귀해도 진행도에 따라 콘텐츠가 열려 부담을 덜 느꼈다.
-kr|2023-12-02|3|0|시간을 들여 재화를 모을 수 있어 결제 압박이 적다고 봤다.
-kr|2024-02-18|3|0|소액 결제와 꾸준한 플레이로 일 년 가까이 성장한 경험을 긍정적으로 평가했다.
-us|2023-05-16|3|0|패키지 구성과 방치 보상의 가치를 높게 평가했다.
-us|2023-01-14|1|1|던전에 들어간 뒤에야 적합한 스킬을 알 수 있다며 설명과 가방 UI 개선을 요청했다.
-us|2024-01-05|4|1|전투와 육성은 만족하지만 이야기 전개가 빈약하다고 느꼈다.
-us|2022-11-06|3|1|광고 제거 결제 후에도 1~2주가 지나면 반복 플레이 부담이 커진다고 했다.
-au|06-04|4|0|강한 자극 없이도 자주 돌아오는 게임이라고 평가했다.
-au|06-18|3|1|꾸미기 선택지를 늘리도록 보석으로 의상을 구매하는 기능을 요청했다.
-au|2022-12-28|0|2|업데이트 후 로그아웃되고 재접속이 되지 않는다고 신고했다.
-au|2022-10-08|1|1|채팅이 작동하지 않아 진행 조건이 있는지 물었다.
-jp|2023-06-20|3|0|중복 아이템 합성과 초반 뽑기 기회에 만족했다.
-jp|2023-01-26|1|1|글자가 작아 읽기 어렵지만 적응한 뒤에는 성장 흐름을 즐겼다.
-jp|2022-12-12|2|2|업데이트 버튼과 공식 안내를 찾기 어렵다고 했다.
-jp|2023-01-24|2|2|광고 재생 중 앱이 종료돼 버프와 재화 획득에 불편을 겪었다.
-de|2024-02-06|2|2|앱이 더 이상 열리지 않아 삭제를 고려한다고 했다.
-de|2025-01-07|4|1|다른 유저와 교류할 수 있는 클랜 기능을 요청했다.
-de|2024-03-15|3|0|다양한 육성 방식과 초반 성취 속도를 긍정적으로 평가했다.
-de|2024-02-06|4|0|평소 방치형 게임을 선호하지 않지만 다양한 선택지에 만족했다.
-ca|06-29|4|0|전반적인 플레이 경험에 만족하며 추천했다.
-ca|01-02|0|2|별도 계정 생성과 약관에 부담을 느껴 설치 직후 삭제했다고 밝혔다.
-ca|05-02|4|0|몰입도가 높다며 추천했다.
-ca|03-01|4|0|처음엔 반신반의했지만 몇 시간 동안 계속 플레이했다.
-gb|2024-02-21|3|0|장비 제작과 제한된 던전 도전을 포함한 성장 구조에 만족했다.
-gb|2023-05-31|4|0|찾던 던전 RPG에 가깝다며 게임 전반을 호평했다.
-gb|2025-09-02|4|0|설치 직후부터 긍정적인 첫인상을 받았다.
-gb|2025-11-06|4|0|몇 주 동안 플레이할 만큼 재미있다고 평가했다.
-in|2024-06-30|3|0|첫 한 시간 동안 광고 부담 없이 성장과 균형에 만족했다.
-in|2024-06-26|4|0|세 달간 플레이한 유저로서 방치형 RPG로 높이 평가했다.
-in|2023-07-08|3|0|첫날 얻은 캐릭터에 만족했다.
-in|2023-03-31|4|0|게임을 호평하며 개발팀을 응원했다.`.split('\n').map((s,i)=>{let [m,d,t,r,x]=s.split('|');return {m,d,t:+t,r:+r,x,id:'R'+String(i+1).padStart(2,'0')}});
-const markets={kr:'한국',us:'미국',jp:'일본',au:'호주',de:'독일',ca:'캐나다',gb:'영국',in:'인도'};
-const topics=[
-['계정·접속','다시 접속하는 과정에서 어디가 막힐까?','신규 가입과 기존 계정 복구를 분리해 조사하세요. 기기 변경과 업데이트 후 인증 실패는 별도 경로입니다.','기기 변경 → 연동 시도 → 기존 캐릭터 로드 성공 여부를 OS와 로그인 수단별로 비교','기기 변경 유저에게 기존 계정 찾기를 먼저 표시','연동 실패율','신규 가입 완료율',8,6],
-['안내·조작','선택 직전에 필요한 정보가 보일까?','재료 오사용과 던전 입장 전 정보 부족은 각각 별도 검증이 필요합니다.','재료 사용 직후 복구 문의와 던전 입장 직후 이탈을 기능별로 집계','희귀 재료 소모 직전 다른 제작 용도와 잔여량 표시','소모 후 문의율','제작 완료율',4,3],
-['기술 오류','어느 단계에서 플레이가 끊길까?','앱 실행, 업데이트, 광고 재생은 각각 다른 장애 경로입니다. 현재 버전에서 재현되는지 먼저 확인하세요.','OS·빌드·광고 SDK별 재생 시작, 비정상 종료, 보상 지급 로그 대조','테스트 환경에서 수정 검증 후 일부 기기에 광고 재생 복구 로직 적용','광고 중단율','중복 지급률',5,3],
-['성장·보상','성장 부담은 언제 커질까?','초반 만족도와 장기 플레이의 반복 부담을 나눠 보세요.','가입 주차별 강화 시도 간격과 재화 부족 직후 세션 종료율 비교','강화에 필요한 재화와 획득 경로를 함께 안내','부족 직후 종료율','일평균 플레이 시간',20,17],
-['콘텐츠·몰입','복귀한 유저는 다음 목표를 찾을까?','진행도별 콘텐츠 해금이 복귀 부담을 낮추는지 확인할 수 있습니다.','30일 이상 미접속자의 복귀 첫 세션 목표 달성과 다음 날 재방문 비교','복귀 직후 현재 진행도에 맞는 목표 하나를 노출','다음 날 미접속률','튜토리얼 건너뛰기 비율',42,39]];
-const $=id=>document.getElementById(id), types=['긍정','개선 의견','이용 차질'],colors=['#118475','#be740d','#cf4555'];
-let page=0, active=-1, rows=[], groups=[],scope=-1;
-for(let [k,v] of Object.entries(markets))$('market').add(new Option(v,k));
-const count=(a,r)=>a.filter(x=>x.r===r).length;
-const tag=r=>'<span class=tag style="color:'+colors[r]+';background:'+colors[r]+'12">'+types[r]+'</span>';
-function row(x){return '<section><div class=row><small>'+x.id+' · '+markets[x.m]+' · '+(x.d.length===5?'연도 미표기 ':'')+x.d+'</small>'+tag(x.r)+'</div><p>'+x.x+'</p><div class=row><small>'+topics[x.t][0]+'</small><a target=_blank rel=noopener href="https://apps.apple.com/'+x.m+'/app/slayer-legend/id1635712706'+(x.m==='kr'?'?see-all=reviews':'')+'">스토어 ↗</a></div></section>'}
-function go(n,s=-1){page=n;scope=s;render();$('tabs').scrollIntoView({block:'start'})}
-function focusTopic(i){active=i;render();if(innerWidth<761)$('detail').scrollIntoView()}
-function reset(){for(let id of ['market','tone','q'])$(id).value='';active=scope=-1;render()}
-function render(){
- rows=data.filter(x=>(!$('market').value||x.m===$('market').value)&&(!$('tone').value||x.r===+$('tone').value)&&x.x.toLowerCase().includes($('q').value.trim().toLowerCase()));
- groups=topics.map((t,i)=>({i,a:rows.filter(x=>x.t===i)})).filter(g=>g.a.length).sort((a,b)=>count(b.a,2)-count(a.a,2)||count(b.a,1)-count(a.a,1)||b.a.length-a.a.length);
- if(!groups.some(g=>g.i===active))active=groups[0]?.i??-1;
- $('tabs').innerHTML=['조사 브리핑','근거 리뷰','실험 설계'].map((v,i)=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+v+'</button>').join('');
- $('stats').innerHTML=['선택 리뷰','이용 차질','개선 의견','긍정'].map((v,i)=>'<div><small>'+v+'</small><b style="color:'+(i?colors[3-i]:'#152c45')+'">'+(i?count(rows,3-i):rows.length)+'건</b></div>').join('');
- if(!rows.length){$('view').innerHTML='<article>조건에 맞는 리뷰가 없습니다. <button onclick="reset()">전체 보기</button></article>';return}
- const a=rows.filter(x=>x.t===active),[name,title,hyp,log,idea,metric,guard,b,e]=topics[active];
- const choice='<select aria-label="주제" onchange="focusTopic(+this.value)">'+groups.map(g=>'<option value='+g.i+(active===g.i?' selected':'')+'>'+topics[g.i][0]+'</option>').join('')+'</select>';
- if(page===0){
- let max=Math.max(...groups.map(g=>g.a.length));
- $('view').innerHTML='<div class=split><article><h2>조사 우선순위</h2><small>이용 차질 → 개선 의견 건수순 · 막대를 선택하세요.</small><div class=legend>'+[2,1,0].map(tag).join(' ')+'</div>'+groups.map(({i,a})=>'<button class=bar aria-pressed="'+(i===active)+'" onclick="focusTopic('+i+')"><div class=row><b>'+topics[i][0]+'</b><small>'+a.length+'건</small></div><div class=track>'+[2,1,0].map(r=>'<i style="width:'+100*count(a,r)/max+'%;background:'+colors[r]+'"></i>').join('')+'</div></button>').join('')+'</article><article id=detail><small>'+name+'　/　조사 가설</small><h2>'+title+'</h2><div class=legend>'+[...new Set(a.map(x=>markets[x.m]))].join(' · ')+'　'+a.length+'건<br>'+[2,1,0].map(r=>tag(r)+' '+count(a,r)+'건').join('　')+'</div><p>'+hyp+'</p><div class=note><b>확인할 로그</b><br>'+log+'</div>'+a.slice().sort((x,y)=>y.r-x.r).slice(0,2).map(row).join('')+'<div class=row><button onclick="go(1,active)">근거 '+a.length+'건 보기</button><button class=primary onclick="go(2)">실험 설계 →</button></div></article></div><article id=matrix><h2>스토어별 주제 분포</h2><p>숫자를 눌러 해당 근거를 확인하세요. 색이 진할수록 표본 건수가 많습니다.</p><table><tr><th>스토어</th>'+['계정','안내','오류','성장','몰입'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+Object.keys(markets).filter(m=>rows.some(x=>x.m===m)).map(m=>'<tr><th>'+markets[m]+'</th>'+topics.map((t,i)=>{let n=rows.filter(x=>x.m===m&&x.t===i).length;return '<td>'+(n?'<button style="background:rgba(42,185,160,'+Math.min(.8,n*.19)+')" onclick="cell(\''+m+'\','+i+')">'+n+'</button>':'·')+'</td>'}).join('')+'</tr>').join('')+'</table></article>';
- }else if(page===1){
- let list=rows.filter(x=>scope<0||scope===x.t);
- $('view').innerHTML='<article><div class=row><h2>'+(scope<0?'전체 주제':topics[scope][0])+' · '+list.length+'건</h2><div class=row>'+(scope<0?'':'<button onclick="go(1)">주제 해제</button>')+'<button onclick="download()">CSV 저장</button></div></div>'+list.map(row).join('')+'</article>';
- }else{
- $('view').innerHTML='<div class=split><article id=detail>'+choice+'<h2>'+title+'</h2><p>'+hyp+'</p><h3>01　먼저 확인할 데이터</h3><p>'+log+'</p><h3>02　실험군에 적용할 변경</h3><p>'+idea+'</p><h3>03　함께 볼 지표</h3><p>'+guard+'</p><button onclick="go(1,active)">근거 '+a.length+'건</button></article><article><small>가상 시나리오 · 실제 내부 데이터 없음</small><h2>'+metric+' 변화</h2><p>각 그룹에 같은 수의 유저를 무작위로 배정한다고 가정합니다.</p>'+[['base','대조군 (%)',b,0,100,.1],['trial','실험군 (%)',e,0,100,.1],['size','그룹당 인원',1000,100,20000,100]].map(([id,l,v,m,M,s])=>'<label for='+id+'>'+l+'　<b id='+id+'V></b></label><input oninput="calc()" type=range id='+id+' min='+m+' max='+M+' step='+s+' value='+v+'>').join('')+'<div id=out class=note aria-live=polite></div><small>예상 인원은 반올림합니다. 실제 효과나 통계적 유의성을 뜻하지 않습니다.</small><p></p><button class=primary onclick="brief()">실험 계획서 저장 ↓</button> <button onclick="render()">기본값</button></article></div>';calc()
- }}
-function cell(m,i){$('market').value=m;active=i;go(1,i)}
-function calc(){let [b,t,n]=['base','trial','size'].map(k=>+($(k+'V').textContent=$(k).value)),d=+(t-b).toFixed(1);$('out').innerHTML='<b class=num>'+(d>0?'+':'')+d+'%p</b><br>대조군 '+Math.round(n*b/100)+'명 → 실험군 '+Math.round(n*t/100)+'명<br>예상 '+Math.round(n*Math.abs(d)/100)+'명 '+(d>0?'증가':d<0?'감소':'차이')}
-function save(file,txt){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:file.endsWith('csv')?'text/csv':'text/plain'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-function download(){save('reviews.csv',['ID,스토어,표기일,주제,반응,요약',...rows.filter(x=>scope<0||scope===x.t).map(x=>[x.id,markets[x.m],x.d,topics[x.t][0],types[x.r],x.x].map(v=>'"'+v.replaceAll('"','""')+'"').join(','))].join('\n'))}
-function brief(){let [n,t,h,l,i,m,g]=topics[active];save('experiment.txt',[n,t,h,'사전 확인 '+l,'실험군 '+i,'핵심 지표 '+m,'보호 지표 '+g,'가상 시나리오 · 실제 결과 아님','그룹별 '+$('size').value+'명, 대조군 '+$('base').value+'%, 실험군 '+$('trial').value+'%',$('out').innerText,'참고 사례 · 과거 선별 표본',...rows.filter(x=>x.t===active).map(x=>x.id+' '+markets[x.m]+' '+x.d+' '+x.x)].join('\n'))}
-for(let id of ['market','tone','q'])$(id).oninput=()=>{active=scope=-1;render()};
-$('clear').onclick=reset;render()
-</script></html>
+<div class=filters><select id=source aria-label="출처"><option value="">전체 출처</option><option>App Store</option><option>Google Play</option><option>Reddit</option></select><select id=year aria-label="연도"><option value="">전체 연도</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>미상</option></select><select id=market aria-label="스토어"><option value="">전체 지역·언어</option></select><select id=tone aria-label="분류"><option value="">전체 반응</option><option value=2>이용 차질</option><option value=1>개선 의견</option><option value=0>긍정</option></select><input type=search id=q placeholder="요약 검색 · 광고, 복귀, 계정" aria-label="요약 검색"><button id=clear>초기화</button></div>
+<div id=stats class=stats></div><div id=view>데이터 불러오는 중…</div>
+<footer><details><summary>데이터 출처와 분석 기준</summary><p>App Store 34건, Google Play 15건, Reddit 1건을 선별해 한국어로 요약했습니다. 지역은 스토어 또는 표시 언어 기준이며 작성자의 국적과 다를 수 있습니다. 연도가 없는 날짜는 원문 표기를 따릅니다. 스토어 링크는 리뷰가 노출된 앱 페이지로 연결되며 목록은 바뀔 수 있습니다.</p><p>한 건마다 주요 주제와 반응을 하나씩 부여했습니다. 이용 중단·복구 요청은 이용 차질, 불편 언급이나 기능 요청은 개선 의견으로 분류했습니다. 기본 정렬은 이용 차질 건수, 동률이면 개선 의견 건수 순입니다. 제안과 가상 실험은 검증 전입니다.</p></details><small>SLAYER INSIGHT　 /　 03　 ·　 라이브 운영 리서치</small></footer></main>
+<script src="engine.js?v=3"></script><script src="dashboard.js?v=3"></script><script src="app.js?v=3"></script></html>
