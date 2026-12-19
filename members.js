@@ -65,10 +65,15 @@ function mergeYear(base,y){
  if(y.date!==base.date||y.before!==base.start||Date.parse(y.date)-Date.parse(y.start)!==364*86400000)throw Error('annual boundary');
  const m=JSON.parse(JSON.stringify(base));
  m.start=y.start;
+ const covered=[new Set(),new Set()];
  const offsets=[0,0],listed=[0,0],nat=n=>Number.isSafeInteger(n)&&n>=0;
  for(const block of y.blocks){
   const {board,offset,posts,comments,examples}=block,i=memberNames.indexOf(board),b=m.boards[i];
-  if(!b||offset!==offsets[i]||![posts,comments,block.listed].every(nat)||!posts||comments>block.listed)throw Error('block');
+  if(!b||!nat(offset)||offset+posts>y.targets[i].posts||![posts,comments,block.listed].every(nat)||!posts||comments>block.listed)throw Error('block');
+  for(let j=offset;j<offset+posts;j++){
+   if(covered[i].has(j))throw Error('duplicate coverage');
+   covered[i].add(j);
+  }
   offsets[i]+=posts;listed[i]+=block.listed;
   const rest=[posts,comments];
   function add(k,j,n){
@@ -90,7 +95,9 @@ function mergeYear(base,y){
  const progress=m.boards.map((b,i)=>{
   const t=y.targets[i];
   if(!nat(t.posts)||!nat(t.listed)||offsets[i]>t.posts||listed[i]>t.listed)throw Error('annual coverage');
+  if(offsets[i]===t.posts&&listed[i]!==t.listed)throw Error('incomplete replies');
   return memberNames[i]+'글 '+fmt(b.posts)+' / '+fmt(base.boards[i].posts+t.posts)+'건 · 유효 댓글 '+fmt(b.comments)+'건 (목록 대조 '+fmt(b.listedComments)+' / '+fmt(base.boards[i].listedComments+t.listed)+'건)';
  });
- return {m,notice:'<article><b>카페 1년 자료 · 일부 분석</b><p>'+progress.join('<br>')+'</p>게시글 작성일 기준으로 분석한 글과 댓글만 아래 통계에 포함했어요. 공지 댓글은 최근 30일분 '+m.official.comments+'건만 포함했어요. 다른 커뮤니티는 제외했어요.</article>'};
+ const complete=y.targets.every((t,i)=>offsets[i]===t.posts);
+ return {m,notice:'<article><b>카페 1년 자료 · '+(complete?'건의·질문 분석 완료':'일부 분석')+'</b><p>'+progress.join('<br>')+'</p>게시글 작성일 기준으로 분석한 글과 댓글만 아래 통계에 포함했어요. 공지 댓글은 최근 30일분 '+m.official.comments+'건만 포함했어요. 다른 커뮤니티는 제외했어요.</article>'};
 }
