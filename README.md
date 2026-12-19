@@ -1,13 +1,19 @@
 # Slayer Insight · AI 운영 브리핑
-[모바일 데모](https://gooreum.github.io/slayer-insight/?v=6)
+[모바일 데모](https://gooreum.github.io/slayer-insight/?v=7)
 
-## 원문에서 업무 메모까지
+## 자동 브리핑
+매일 07:17 KST에 Live briefing 워크플로가 실행됩니다. Actions에서 수동 실행도 가능합니다. GitHub의 예약 실행은 지연될 수 있습니다.
+8개 지역의 두 스토어 첫 페이지와 디시인사이드 게시글 본문, Reddit RSS를 조회합니다. 최근 30일 중 공백을 제외한 동일 문구는 출처 내에서 한 번만 사용합니다. 6자 미만은 제외하고 Android 12건, iOS 8건, 커뮤니티별 8건까지 사용합니다. 수집 오류는 별도 표시합니다.
+Qwen3 4B Instruct가 러너에서 글당 최대 350자를 읽고 그룹별 사례 하나씩을 생성합니다. 모델이 반환한 번호로 서버가 원문과 링크를 붙입니다. 공개 데이터는 앞부분 95자까지 포함합니다. 글과 분석 코드가 같으면 기존 결과를 재사용합니다.
+두 스토어와 커뮤니티 중 한 곳 이상의 표본이 있어야 발행됩니다. 분석과 쓰기 권한은 별도 작업으로 나눴습니다. 실패하면 brief-feed 브랜치의 마지막 live.json이 유지됩니다. 브라우저는 이 파일을 읽고 실패하면 캐시를 표시합니다. 다른 탭은 고정 비교 자료입니다.
+
+## 2026년 12월 20일 고정 분석
 Android와 iOS 제보, 공통 기획, OS 미확인 사례를 구분합니다. 출시 전후 비교에는 iOS 리뷰만 사용하며 Android는 버전별로 집계합니다. App Store 20건과 Google Play 한국어·영어 최신순 각 20건과 Reddit 6건, 디시인사이드 2건을 읽고 AI가 문제, 반례, 재현 절차와 개선안을 정리한 사전 분석본입니다. Google Play 14건은 공개 문구 대조를 거쳐 리뷰 ID와 연결했습니다. [대조 작업](https://github.com/Gooreum/slayer-insight/actions/runs/50512342281)에서 MATCH로 확인할 수 있습니다. 동일한 버전 확인 문구 중 12월 사례만 사용했습니다.
 
 data/brief.json은 근거와 제안을 분리합니다. brief.js는 원문 ID, 중복 링크, 날짜와 참조를 검사합니다. 기존 90일 키워드 집계와 심층 표본은 구분됩니다. 앱 내부 로그와 인과관계는 확인되지 않았습니다. 화면의 우선순위는 운영상 검토 순서입니다. 새 글이 자동으로 분석되지는 않습니다.
 
 # Slayer Insight · 공개 리뷰 모니터
-[데모](https://gooreum.github.io/slayer-insight/?v=6) / [수집 로그](https://github.com/Gooreum/slayer-insight/actions/runs/50511193805)
+[데모](https://gooreum.github.io/slayer-insight/?v=7) / [수집 로그](https://github.com/Gooreum/slayer-insight/actions/runs/50511193805)
 
 2026년 12월 20일 01:28 KST 수집 시작. 기준일을 포함한 90일(9월 22일부터) 스냅샷입니다. 12월 20일은 부분 집계이며, 이후 자동 갱신하지 않습니다.
 

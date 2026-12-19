@@ -32,3 +32,4 @@ blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #96b5cd;color:#5
 #platforms{display:flex;gap:4px;background:#e4eaf0;border-radius:12px;padding:4px;max-width:410px;margin:14px 0}
 #platforms button{flex:1;background:transparent;border:0;color:#41576c;padding:10px 4px;border-radius:9px;font-weight:700}
 #platforms button[aria-pressed=true]{color:white;background:#126c64}
+.liveCard{margin:16px 0;overflow-wrap:anywhere}.liveCard .chip{color:#08685c;background:#def4ef}

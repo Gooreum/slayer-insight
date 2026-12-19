@@ -15,7 +15,7 @@ const topics=[
 ['성장·보상','성장 부담은 언제 커질까?','초반 만족도와 장기 플레이의 반복 부담을 나눠 보세요.','가입 주차별 강화 시도 간격과 재화 부족 직후 세션 종료율 비교','강화에 필요한 재화와 획득 경로를 함께 안내','부족 직후 종료율','일평균 플레이 시간',20,17],
 ['콘텐츠·몰입','복귀한 유저는 다음 목표를 찾을까?','진행도별 콘텐츠 해금이 복귀 부담을 낮추는지 확인할 수 있습니다.','30일 이상 미접속자의 복귀 첫 세션 목표 달성과 다음 날 재방문 비교','복귀 직후 현재 진행도에 맞는 목표 하나를 노출','다음 날 미접속률','튜토리얼 건너뛰기 비율',42,39],['미분류','원문을 먼저 검토하세요','키워드만으로는 주제를 특정할 수 없습니다.','원문과 문의 분류를 대조','두 명의 검토자가 독립 분류','분류 불일치율','검토 시간',10,8]];
 const $=id=>document.getElementById(id), types=['4–5점','3점','1–2점'],colors=['#118475','#be740d','#cf4555'];
-let baseRows=[],page=6, active=-1, rows=[], groups=[],scope=-1;
+let baseRows=[],page=7, active=-1, rows=[], groups=[],scope=-1;
 for(let [k,v] of Object.entries(markets))$('market').add(new Option(v,k));
 const count=(a,r)=>a.filter(x=>x.r===r).length;
 const tag=r=>'<span class=tag style="color:'+colors[r]+';background:'+colors[r]+'12">'+types[r]+'</span>';
@@ -38,8 +38,10 @@ function render(){
  rows=recent(baseRows,+$("year").value||90);
  groups=topics.map((t,i)=>({i,a:rows.filter(x=>x.t===i)})).filter(g=>g.a.length).sort((a,b)=>count(b.a,2)-count(a.a,2)||count(b.a,1)-count(a.a,1)||b.a.length-a.a.length);
  if(!groups.some(g=>g.i===active))active=(groups.find(g=>g.i!==5)||groups[0])?.i??-1;
- $('tabs').innerHTML=[6,3,1,4,0,2,5].map(i=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+['키워드','리뷰','가상 실험','평점 추이','업데이트','검색','AI 브리핑'][i]+'</button>').join('');
- $('filters').hidden=$('stats').hidden=page===6;
+ $('tabs').innerHTML=[7,6,3,1,4,0,2,5].map(i=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+['키워드','리뷰','가상 실험','평점 추이','업데이트','검색','기존 분석','자동 브리핑'][i]+'</button>').join('');
+ $('filters').hidden=$('stats').hidden=page>=6;
+ $('archive').hidden=$('notes').hidden=page===7;
+ if(page===7){drawLive();return}
  if(page===6){drawBrief();return}
  $('stats').innerHTML=['선택 리뷰','1–2점','3점','4–5점'].map((v,i)=>'<div><small>'+v+'</small><b style="color:'+(i?colors[3-i]:'#152c45')+'">'+(i?count(rows,3-i):rows.length)+'건</b></div>').join('');
  if(page===4){$('view').innerHTML=updates();return}
@@ -64,5 +66,5 @@ function save(file,txt){let a=document.createElement('a');a.href=URL.createObjec
 function download(){save('reviews.csv',['ID,OS,출처,지역,표기일,주제,별점,버전,키워드,URL',...rows.filter(x=>scope<0||scope===x.t).map(x=>[x.id,x.os,x.source,markets[x.m],x.d,topics[x.t][0],String(x.star),x.ver,x.x,x.url].map(v=>'"'+v.replaceAll('"','""')+'"').join(','))].join('\n'))}
 function brief(){let [n,t,h,l,i,m,g]=topics[active];save('experiment.txt',[n,t,h,'사전 확인 '+l,'실험군 '+i,'핵심 지표 '+m,'보호 지표 '+g,'가상 시나리오 · 실제 결과 아님','그룹별 '+$('size').value+'명, 대조군 '+$('base').value+'%, 실험군 '+$('trial').value+'%',$('out').innerText,'참고 사례 · 과거 선별 표본',...rows.filter(x=>x.t===active).map(x=>x.id+' '+markets[x.m]+' '+x.d+' '+x.x)].join('\n'))}
 for(let id of ['market','tone','q','source','year','version'])$(id).oninput=()=>{active=scope=-1;render()};
-$('clear').onclick=reset;start().catch(e=>{$('view').textContent='데이터 로딩 실패 · 새로고침해 주세요.';console.error(e)})
+$('clear').onclick=reset;start().then(loadLive).catch(e=>{$('view').textContent='데이터 로딩 실패 · 새로고침해 주세요.';console.error(e)})
 
