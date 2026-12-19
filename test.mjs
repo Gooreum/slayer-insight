@@ -101,3 +101,8 @@ ctx.memberFile=JSON.parse(fs.readFileSync('data/members.json'));
 assert(run('memberPanel(checkMembers(memberFile)).includes("회원 게시판")'));
 ctx.memberFile.boards[0].posts++;
 assert.throws(()=>run('checkMembers(memberFile)'));
+ctx.memberFile.boards[0].posts--;
+assert(!run('memberPanel(checkMembers(memberFile)).includes("undefined")'));
+for(const change of ['m.start=m.date','m.boards[1].listedComments++','m.boards[0].replyGroups.R++']){
+ assert.throws(()=>run('(()=>{const m=JSON.parse(JSON.stringify(memberFile));'+change+';checkMembers(m)})()'))
+}
