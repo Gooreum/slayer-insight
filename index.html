@@ -1,0 +1,41 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Slayer Insight · 운영 리서치</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10121a;color:#edf0fa;font:15px/1.65 system-ui,sans-serif;word-break:keep-all}main{max-width:1120px;margin:auto;padding:24px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #303441;padding-bottom:19px}strong{font-size:19px}small,label,p{color:#abb3c8}small{font-size:13px}b,a{color:#7de1c4}h1{letter-spacing:-1.5px;font-size:32px;margin:32px 0 0}p{margin:6px 0 20px}button,select{font:inherit;color:inherit;background:#202433;border:1px solid #3a4055;padding:8px 15px;border-radius:9px;cursor:pointer}button:hover,button.on{background:#283f40;border-color:#70dabc}section{display:grid;grid-template-columns:32% 1fr;gap:18px;margin:20px 0}article,aside{background:#191d29;border:1px solid #303647;border-radius:16px;padding:22px}aside button{text-align:left;width:100%;margin-top:14px}i{display:block;height:5px;background:#394053;margin:12px 0 5px;border-radius:8px}i span{display:block;height:100%;background:#83ded0;border-radius:8px}h2{margin:10px 0;font-size:23px}h3{font-size:16px;margin:20px 0 6px}details{border-top:1px solid #34394a;padding:12px 0}summary{cursor:pointer}details p{margin:8px 0}.sim{padding:18px;background:#242339;border-radius:12px;margin-top:20px}.sim b{color:#c1b4ff}input{width:100%;accent-color:#b2a2fe}footer{padding-bottom:32px}a{font-size:13px;margin-right:14px}@media(max-width:720px){section{grid-template-columns:1fr}main{padding:15px}article,aside{padding:16px}h1{font-size:26px}}
+@media(max-width:720px){
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+aside button{margin:0;padding:9px;font-size:14px;min-height:48px}
+article,aside,section>*{min-width:0}select{font-size:16px}input{height:44px}summary{padding:7px 0}article{overflow-wrap:anywhere}
+}
+</style>
+<main><header><strong><b>◈</b>　Slayer Insight</strong><small>슬레이어 키우기　 /　 비공식 데모</small></header>
+<h1>유저는 어디에서 막혔을까?</h1><p>한국·미국 App Store 공개 리뷰를 AI로 미리 요약하고 주제별로 분류했습니다. 선별 표본으로, 현재 발생 빈도를 나타내지 않습니다.</p>
+<div class=row><select id=country aria-label="스토어 국가"><option value="">전체 국가</option><option>한국</option><option>미국</option></select><small id=count></small></div>
+<section><aside><b>리뷰 주제</b><div id=list></div></aside><article id=report aria-live=polite></article></section>
+<footer><a href="https://apps.apple.com/kr/app/id1635712706?see-all=reviews" target=_blank rel=noopener>한국 App Store ↗</a><a href="https://apps.apple.com/us/app/slayer-legend/id1635712706" target=_blank rel=noopener>미국 App Store ↗</a><small>원문 목록은 시점에 따라 달라질 수 있습니다.</small></footer></main>
+<script>
+const reviews=[
+['한국',0,'희귀 재료 사용 실수','빛의 검 제작에 모아 둔 데몬 슬레이어 4개를 스킬 습득에 잘못 사용해 복구를 요청했다.'],
+['미국',0,'던전 입장 전 정보 부족','입장하고 나서야 적합한 스킬을 알 수 있다며 설명과 아이템 화면 개선을 요청했다.'],
+['한국',1,'기기 변경 후 진행 내역 소실','기기를 바꾼 뒤 연동 계정으로 로그인했으나 처음부터 시작돼 복구를 요청했다.'],
+['한국',2,'꾸준한 콘텐츠 추가','장시간 플레이하며 새 이벤트와 콘텐츠가 꾸준히 나오는 점을 높게 평가했다.'],
+['한국',2,'복귀 부담이 적은 해금 방식','오랜만에 복귀해도 진행도에 따라 콘텐츠가 열려 부담을 덜 느꼈다.'],
+['한국',3,'재화 획득과 과금 부담','시간을 두고 재화를 모을 수 있어 과금 압박이 적다고 평가했다.'],
+['한국',3,'소액 결제로 장기 플레이','일 년 가까이 꾸준히 플레이하며 소액 결제로도 성장할 수 있었다고 설명했다.'],
+['미국',3,'보상의 체감 가치','패키지 구성과 방치 보상에 만족했다.']];
+const topics=[
+['선택 전 정보 부족','결정 전에 비용과 결과를 알 수 있을까?','희귀 재료를 쓰거나 입장 기회를 소모하기 전에 예상 결과를 보여주면 실수를 줄일 수 있다.','재료 사용 직후 복구 문의와 던전 입장 직후 이탈을 각각 확인한다.','소모 전 미리보기를 일부 유저에게 제공한다.','행동 후 문의율',4,3],
+['계정 복구','기기 변경 후 계정을 찾을 수 있을까?','기존 연동 계정을 확인하는 경로가 눈에 띄지 않을 수 있다.','신규 기기에서 연동에 실패한 뒤 새 캐릭터를 만든 비율을 확인한다.','첫 화면에 기존 계정 찾기를 노출한다.','연동 실패율',8,5],
+['콘텐츠와 복귀','콘텐츠를 단계적으로 열면 복귀가 쉬워질까?','진행도에 맞는 안내가 복귀 직후의 부담을 줄일 수 있다.','복귀자의 첫 세션 진행도와 다음 날 재방문을 확인한다.','복귀 직후 다음 목표 하나를 안내한다.','복귀 다음 날 미접속률',43,39],
+['성장과 보상','성장 목표까지 남은 시간을 보여줄까?','획득 경로를 쉽게 찾으면 보상을 기다리는 부담이 줄어들 수 있다.','재화 부족 시점부터 세션 종료까지의 행동을 확인한다.','필요 재화와 획득 경로를 함께 보여준다.','재화 부족 직후 종료율',20,18]];
+const $=id=>document.getElementById(id);
+function show(n=0){
+ const rows=reviews.filter(r=>!$('country').value||r[0]===$('country').value);
+ const group=k=>rows.filter(r=>r[1]===k);
+ $('count').textContent='공개 리뷰 '+rows.length+'건 · 주제별 단일 분류';
+ $('list').innerHTML=topics.map(([name],k)=>group(k).length?'<button class="'+(k===n?'on':'')+'" onclick="show('+k+')">'+name+'　'+group(k).length+'건<i><span style="width:'+100*group(k).length/rows.length+'%"></span></i></button>':'').join('');
+ const [,title,hyp,check,exp,metric,base,test]=topics[n];
+ $('report').innerHTML='<b>조사 가설　 /　 근거 '+group(n).length+'건</b><h2>'+title+'</h2><p>'+hyp+'</p>'+group(n).map(([c,,t,s])=>'<details open><summary>'+c+'　'+t+'</summary><p>'+s+'</p></details>').join('')+'<h3>먼저 확인할 로그</h3>'+check+'<h3>제안하는 A/B 테스트</h3>'+exp+'<div class=sim><b>가상 데이터 · 실험 미리보기</b><p>'+metric+' / 그룹별 1,000명 가정</p><label for=rate>대조군 '+base+'%　 실험군 <output id=result></output></label><input id=rate type=range min=0 max='+base*2+' step=0.1 value='+test+'><small>슬라이더로 가정값을 변경하세요. 실제 게임 지표가 아닙니다.</small></div>';
+ $('rate').oninput=()=>{const v=+$('rate').value;$('result').textContent=v+'%　·　'+Math.abs(Math.round((base-v)*10))+'명 '+(v<base?'감소':v>base?'증가':'차이')};$('rate').oninput()
+}
+$('country').onchange=()=>show();show()
+</script></html>
