@@ -18,17 +18,18 @@ class Checks(unittest.TestCase):
  @patch('live.requests.post')
  def test_isolated(self,post):
   docs=[dict(url=str(i),body=t) for i,t in enumerate(['oneAAA','twoBBB','threeCCC','fourDDD'])]
-  post.return_value.json.return_value={'response':'["A","A","C"]'}
+  post.return_value.json.return_value={'response':'{"codes":["A","A","C"],"problem":"launch","intent":"report","audience":"unknown"}'}
   self.assertEqual(live.analyze(docs),4)
   for call,doc in zip(post.call_args_list,docs):
    prompt=call.kwargs['json']['prompt']
    self.assertEqual([d['excerpt'] for d in docs if d['excerpt'] in prompt],[doc['excerpt']])
+   self.assertEqual(doc['problem'],['launch','report','unknown'])
    self.assertEqual(doc['codes'],['A','C'])
  @patch('live.requests.post')
  def test_incomplete_output(self,post):
   post.return_value.json.return_value={'response':'["Z"]'}
   with self.assertRaises(ValueError):live.analyze([dict(url='x',body='오류')])
- @patch('live.classify',return_value=['Q'])
+ @patch('live.classify',return_value=(['Q'],None))
  def test_chunks(self,fn):
   docs=[dict(body='a'*3200,url='x')]
   live.analyze(docs)

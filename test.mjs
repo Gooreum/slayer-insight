@@ -5,7 +5,7 @@ const nodes={},ctx=vm.createContext({URL,innerWidth:390,Option:class{},document:
 const run=s=>vm.runInContext(s,ctx);
 ctx.records=JSON.parse(fs.readFileSync('data/reviews.json'));
 ctx.releases=JSON.parse(fs.readFileSync('data/releases.json'));
-for(let f of ['engine','dashboard','brief','reviewed','cafe','members','live','app'])run(fs.readFileSync(f+'.js','utf8').split('start().then')[0]);
+for(let f of ['engine','dashboard','brief','reviewed','cafe','members','problems','live','app'])run(fs.readFileSync(f+'.js','utf8').split('start().then')[0]);
 ctx.community=JSON.parse(fs.readFileSync('data/community.json'));
 ctx.bundle=JSON.parse(fs.readFileSync('data/brief.json'));
 run('var data=normalize(records);verify(data);evidence=joinEvidence(bundle,records);cases=bundle.issues;page=6;render()');
@@ -106,8 +106,8 @@ assert(!run('memberPanel(checkMembers(memberFile)).includes("undefined")'));
 for(const change of ['m.start=m.date','m.boards[1].listedComments++','m.boards[0].replyGroups.R++']){
  assert.throws(()=>run('(()=>{const m=JSON.parse(JSON.stringify(memberFile));'+change+';checkMembers(m)})()'))
 }
-assert(run("liveOverview('전체',[],[],memberFile).includes('195건 중 101건')"));
-run("memberStats=checkMembers(memberFile)");
-const story=run("liveOverview('전체',[80,48].map(i=>({key:caseKeys[i],src:'디시인사이드',date:'2026-12-01',url:'https://gall.dcinside.com/',excerpt:'<img>'})),[],memberStats)");
-assert(story.includes('신속과 괴력난신')&&story.includes('24시간')&&!story.includes('<img>'));
-assert(!run("liveOverview('전체',[],[],memberStats)").includes("신속과 괴력난신"));
+ctx.scenariosFixture=[{key:'t',official:true,comments:[1,2].map(n=>({key:'c'+n,problem:['daily','request','unknown'],src:'네이버 카페',excerpt:'<img>',date:'2026-12-01',url:'https://m.cafe.naver.com/slayergear2/1'}))}];
+const report=run("problemReport('전체',scenariosFixture,memberFile)");
+
+assert(report.includes('195건 중 101건')&&report.includes('게시글 1개에 달린 댓글 2건')&&report.includes('건의 2')&&!report.includes('<img>'));
+assert(run("problemReport('iOS',[],null)").includes('더 확인'));

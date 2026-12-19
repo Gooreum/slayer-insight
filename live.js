@@ -65,53 +65,7 @@ function issuePanel(g,i,total){
  '<p>언급 '+g.n+'건 × 영향도 '+g.w+' + 저평점 '+g.low+'건 = '+g.score+'점</p><div class=proposal><h3>개선 실험</h3>'+g.action+'<h3>확인할 지표</h3>'+g.metric+'</div><h3>근거 '+g.n+'건</h3>'+g.refs.map(d=>d.comments?cafeProof(d,g.k):liveProof(d)).join('')+'</details>'
 }
 let orderByCount=false;
-function setRanking(byCount){orderByCount=byCount;drawLive();const panel=document.querySelector?.(".deep");if(panel)panel.open=true}
-const caseKeys={"4":"730116ef013038bc488cad12f8b779ef5d096aaa6d9de346533c2b83dbffd1f8","11":"f4842dcaa172b3db4eca3d1d0f696cede3d915de216dacad7c473cd8f9a4552f","20":"cf6239f91b7ca7f4348c394e6664d943cbf2b48f116fcff0ebbccb6fddd21571","37":"c92caa516fc08ef9e7ea4f9f43fab4d167f56e36ded440df4c62cd9858097a37","40":"33b3f67bebfdeb55379d79c927df82e1aaf5ebe43608a7a4d60e8aadd5273d59","48":"3f3521ac395b735c9d301a99ee0b36c1ff923a039170d6503ab6281ff9c6f0b4","54":"de0c588ef6cc7b7a498238a15c4ce96b656aa70c9faaa45d46fa09b202c24aa2","56":"6dc1d7b2260ec41da6e8bea95ef77730db799a6fb26f70b2c859989c77d5e569","57":"adfd742f3e0e26caff02be108e59b7cfda08f174fe565b880f20910c2388c90d","62":"2a592ad40ca041472fa49d4dec0a7f9f8e87a963a0ad7a6c3e43a898ff214555","65":"e52b0dfc61f16a53f27289cc87ed7b1840915c41481ceb2cfdbd9859ee2d0b16","80":"9be881669d6da50e958a94e3a6bacca9c6024b6f1478c032da3c0cf3d33bf4d9","84":"01a60d0175a4ddb6b20740d82a7bac8614625994fcd6e52ce34f2dadce62cfc9","85":"7eefe394098609329081a91d384e3479f75a836a8dd5c8c3c9118a71db94e1de"};
-function liveOverview(os,docs,issues,m){
- const byKey=new Map(docs.map(d=>[d.key,d]));
- const get=i=>byKey.get(caseKeys[i]);
- const count=ids=>ids.filter(get).length;
- const board=m?.boards[1], suggestions=m?.boards[0];
- const n=board?.groups.M?.[0]||0;
- const all=os==='전체';
- const choices=count([80,62,84]), access=count([48,54,20]);
- const difficulty=count([11,65,4,57]);
- const evidence=(i,description)=>{
-  const d=get(i);
-  if(!d)return '';
-  return '<section class="proof"><small>'+esc(d.src)+' · '+esc(d.date.slice(0,10))+(d.star?' · '+d.star+'점':'')+' · 요약</small><h3>'+description+'</h3><details><summary>원문 발췌 보기</summary>'+liveProof(d)+'</details></section>'
- };
- const broad=n?'<p>카페 질문 '+board.posts+'건 중 '+n+'건이 장비·해금·다음 목표로 묶였어요. 이 숫자만으로는 장비 추천을 원하는 사람이 몇 명인지 알 수 없어요.</p>':'';
- const cases=[
-  evidence(80,'복귀 보상으로 신화 스킬을 하나 고르려는데, 신속과 괴력난신 중 무엇이 나을까요?'),
-  evidence(84,'오프라인 보상이 더 좋아 보이는데도 오르를 만들 때까지 자동 사냥을 계속해야 할까요?'),
-  evidence(62,'복귀하니 시즌 스킬이 생겼어요. 에테르를 깨려면 세팅을 어떻게 바꿔야 하나요?')
- ].join('');
- const unlock=evidence(48,'상의와 무기 세트를 찾았는데 어디서 얻을 수 있나요?')+evidence(54,'같이 시작한 친구에게는 뜬 패키지가 왜 제 화면에는 안 뜨나요?')+evidence(20,'무기를 모으고 있는데 오르를 만들기까지 보통 얼마나 걸리나요?');
- const battle=evidence(11,'전투력이 올랐는데 전에 깨던 스테이지를 다시 통과하지 못했어요.')+evidence(65,'순조롭게 진행하다가 갑자기 난이도가 뛰었어요.')+evidence(4,'다시 게임을 시작했는데 후반부 성장이 느려요.')+evidence(57,'전투마다 제한 시간이 있어서 스테이지를 깨기 어려워요.');
- const first=all&&get(80)&&access;
- const hero=(title,body)=>'<article class="hero takeaway"><small>최근 30일 · '+os+' · 이번에 확인할 문제</small><h2>'+title+'</h2>'+body+'</article>';
- const section=(title,body)=>'<article class="liveCard"><h2>'+title+'</h2>'+body+'</article>';
- const fightTitle=get(11)?'전투력이 올랐는데 왜 전에 깬 스테이지에서 졌을까요?':get(57)?'제한 시간 때문에 막히는 구간이 있을까요?':'성장이 느려지는 구간은 어디일까요?';
- const diagnosis=get(11)?'먼저 같은 스테이지를 다시 플레이한 기록을 확인해요. 장비와 스킬 구성이 같았는지, 패치 전후에 결과가 달라졌는지 비교해야 해요.':'실패 기록에서 시간 초과와 캐릭터 사망을 나눠요. 특정 구간에서 시간 초과만 급증하는지 확인해요.';
- const fight=difficulty?section(first?'난이도를 낮추기 전, 패배 원인부터 확인해요':'리뷰에서 확인한 상황',battle+'<h3>어떻게 확인할까요?</h3><p>'+diagnosis+'</p><p>같은 조건에서 승률이 급락했다면 전투 계산과 패치 변경점을 점검해요. 시간 초과가 몰린다면 해당 구간의 제한 시간과 적 체력을 먼저 살펴봐요.</p>'):'';
- const lead=issues[0];
- let result='';
- if(first){
-  result=hero('복귀 보상으로 신속과 괴력난신 중 뭘 골라야 할까요?',broad+'<p><em>먼저 제안할 실험</em> 복귀 보상에서 스킬을 고를 때, 각 스킬이 어떤 상황에 유리한지 비교해 보여주세요.</p>')+
-  section('유저들은 어떤 선택을 앞두고 도움을 구했나요?','<p>공개 커뮤니티에서 살펴본 '+choices+'가지 사례예요. 모두 지금 가진 자원으로 다음에 무엇을 할지 묻고 있어요.</p>'+cases)+
-  section('왜 복귀 보상부터 바꿔볼까요?','<p>보상을 하나만 고르는 순간에는 다른 선택을 포기해야 해요. 여기서 유저가 궁금한 건 스킬의 이름보다 내 상황에서 어느 쪽이 더 유용한가예요. 이 제안은 공개 글 한 건에서 출발한 가설이에요. 실제로 몇 명이 선택을 미루는지는 게임 기록으로 확인해야 해요.</p><h3>바꿔볼 내용</h3><p>스킬 두 개를 나란히 놓고 효과가 발동하는 조건과 유리한 전투 상황을 한 줄씩 보여줘요. 예를 들어 보스 한 명을 상대할 때와 여러 적을 자동 사냥할 때를 나눠 설명해요. 실제 효과는 게임 설정값으로 확인하고, 근거가 없으면 추천 표시를 붙이지 않아요.</p><h3>성공을 판단하는 방법</h3><p>복귀 유저를 무작위로 나눠 기존 화면과 비교해요. 보상 화면을 연 사람 중 24시간 안에 스킬을 선택하고 장착한 비율을 봐요. 선택만 빨라지고 장착률이 그대로라면 도움이 됐다고 보기 어려워요.</p>')+
-  section('획득처를 찾는 사람에게는 다른 답이 필요해요',unlock+'<p>아이템 상세에서 획득 경로와 아직 충족하지 못한 조건을 보여주는 방안을 검토해요. 패키지는 계정별 노출 조건부터 확인해야 해요.</p><p>위 사례는 공개 글을 요약한 것이며 카페 질문의 세부 분포는 알 수 없어요.</p>')+fight;
- }else if(difficulty){
-  result=hero(fightTitle,'<p>'+os+' 공개 자료 '+docs.length+'건에서 살펴본 사례 '+difficulty+'건이에요. 리뷰만으로 난이도 설정에 문제가 있다고 단정할 수는 없어요.</p>')+fight;
- }else if(lead){
-  result=hero(lead.title,'<p>'+docs.length+'건 중 '+lead.n+'건에서 언급됐어요. '+lead.action+'</p>');
- }else result=section('반복된 주제를 찾지 못했어요','개별 제보는 아래에서 확인할 수 있어요.');
- if(all&&m){
-  result+=section('카페 건의와 질문은 어떻게 다른가요?',(first?'':broad)+'<p>건의 '+suggestions.posts+'건 중 성장·난이도 관련 글은 '+(suggestions.groups.F?.[0]||0)+'건, 콘텐츠·기능 요청은 '+(suggestions.groups.N?.[0]||0)+'건이에요. 질문 수와 기능을 바꿔 달라는 요청 수는 따로 봐야 해요.</p><details><summary>카페 집계 보기 · '+m.start+' ~ '+m.date+'</summary>'+memberPanel(m)+'</details>');
- }
- return result
-}
+function setRanking(byCount){orderByCount=byCount;drawLive();const panel=document.querySelector?.("#ranking");if(panel)panel.open=true}
 function drawLive(){
  const f=feed,os=['전체','Android','iOS'][stores.indexOf($('source').value)];
  if(!f){$('view').innerHTML='<article>'+(feedError?'최근 보고서를 불러오지 못했습니다. <button onclick="go(6)">기존 분석 보기</button>':'전체 분석 결과를 불러오는 중…')+'</article>';return}
@@ -127,10 +81,10 @@ function drawLive(){
 
  const coverage=Object.entries(f.counts).map(([s,n])=>esc(s)+' '+n+'건').join('　');
  const audit=Object.entries(f.audit).sort().map(([m,a])=>'<section class=row><b>'+esc(m.toUpperCase())+'</b><small>조회 '+esc(a.total)+' · 기간 이전 '+esc(a.older)+' · 최근 '+esc(a.recent)+' · 짧은 글 '+esc(a.short)+'</small></section>').join('');
- $('view').innerHTML=liveOverview(os,docs,ranked.filter(g=>g.n>=2),os==='전체'?memberStats:null)+
+ $('view').innerHTML=problemReport(os,docs,os==='전체'?memberStats:null)+
  (feedError||Date.now()-Date.parse(f.checked)>36*3600000?'<div class=uncertain>최근 갱신을 확인할 수 없어 마지막 저장본을 표시합니다.</div>':'')+
  (errors.length?'<p>이번 집계에서 빠진 출처 · '+errors.join(', ')+'</p>':'')+
- '<details class="deep" '+(orderByCount?'open':'')+'><summary>공개 자료 전체 순위와 원문 보기</summary>'+
+ '<details id="ranking" class="deep" '+(orderByCount?'open':'')+'><summary>공개 자료 전체 순위와 원문 보기</summary>'+
  (threads.length?cafePanel(threads,f.cafe.stats):'')+
  '<article class=liveCard><h2>반복 문제와 요청</h2><p>선택한 글 '+docs.length+'건 기준입니다. 댓글은 원글 단위로 묶습니다. 같은 주제가 양쪽 스토어에서 나와도 원인이 같은지는 별도 확인이 필요합니다.</p><details><summary>우선순위와 AI 분류 기준</summary><p>언급 글 수 × 영향도 + 1–2점 글 수. 접속·결제 장애 등은 3, 진행·조작 불편은 2, 안내·기능 요청은 1을 적용했습니다. 동점은 언급 수 순입니다. 단일 제보는 따로 표시합니다.</p><p>'+esc(f.model)+'이 원문별로 복수 주제를 분류합니다. 이 중 '+docs.filter(d=>d.initial).length+'건은 발췌 검토 또는 언어 표현 확인 후 조정했습니다. 전체 분류 내역에서 전후를 확인할 수 있습니다. 한 글은 같은 주제에 한 번만 집계하며 비율 합이 100%를 넘을 수 있습니다. 질문도 포함해 장애 발생률과는 다릅니다. 개선 실험과 지표는 주제별로 미리 작성한 제안입니다.</p></details>'+
  '<div class=ordering><button onclick="setRanking(false)" aria-pressed="'+!orderByCount+'">우선순위순</button><button onclick="setRanking(true)" aria-pressed="'+orderByCount+'">빈도순</button></div>'+
