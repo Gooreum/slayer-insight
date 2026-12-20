@@ -41,13 +41,16 @@ run('reviewDays=365;drawLive()')
 assert.ok(!view.innerHTML.includes('cafeSummary'))
 console.log('OK',rows.matched,rows.rows.map(r=>r.k+r.n))
 ctx.y=JSON.parse(read('data/cafe-year.json'))
+const original=JSON.stringify(m)
 run('cafeYear=mergeYear(m,y);drawLive()')
+assert.equal(JSON.stringify(m),original)
 assert.ok(view.innerHTML.includes('cafeSummary'))
-assert.equal(run('aggregateOpinions([],cafeYear.m).all-aggregateOpinions([],m).all'),ctx.y.blocks.reduce((n,b)=>n+b.posts+b.comments,0))
+assert.equal(run('aggregateOpinions([],cafeYear.m).all-aggregateOpinions([],m).all'),ctx.y.blocks.reduce((n,b)=>n+b.posts+b.comments,0)+(ctx.y.official?.comments??0))
 assert.throws(()=>run('mergeYear(m,{...y,before:y.date})'))
 assert.throws(()=>run('mergeYear(m,{...y,blocks:y.blocks.concat(y.blocks)})'))
 run('reviewDays=30;drawLive()')
-assert.ok(!view.innerHTML.includes('일부 분석'))
+assert.ok(!view.innerHTML.includes('카페 1년 자료'))
+assert.equal((view.innerHTML.match(/class="cafeEntry"/g)||[]).length,rows.matched)
 const fixture=JSON.parse(JSON.stringify(ctx.y))
 const idx=fixture.blocks.findIndex(b=>b.board==='질문')
 const first=fixture.blocks.splice(idx,1)[0]
@@ -59,3 +62,30 @@ first.offset=-1
 assert.throws(()=>run('mergeYear(m,gap)'))
 first.offset=fixture.targets[1].posts
 assert.throws(()=>run('mergeYear(m,gap)'))
+
+const annualCount=run('aggregateOpinions([],cafeYear.m).matched')
+run('reviewDays=365;drawLive()')
+for(const pattern of [/class="cafeEntry"/g,/class="reason"/g])assert.equal((view.innerHTML.match(pattern)||[]).length,annualCount)
+const noHistory=structuredClone(ctx.y)
+delete noHistory.official
+ctx.noHistory=noHistory
+assert.match(run('mergeYear(m,noHistory).notice'),/일부 분석.*최근 30일분/)
+assert.equal(run('mergeYear(m,noHistory).m.official.comments'),m.official.comments)
+if(ctx.y.official){
+ const o=ctx.y.official
+ for(const k of ['comments','listedComments','excluded'])assert.equal(run('cafeYear.m.official.'+k),m.official[k]+o[k])
+ assert.equal(annualCount,run('aggregateOpinions([],mergeYear(m,noHistory).m).matched')+o.examples.length)
+ for(const e of o.examples)for(const key of ['text','reason'])assert.ok(view.innerHTML.includes(run('esc('+JSON.stringify(e[key])+')')))
+ assert.ok(!view.innerHTML.includes('최근 30일분만'))
+ assert.match(run('mergeYear(m,{...y,blocks:y.blocks.slice(1)}).notice'),/일부 분석/)
+ for(const change of [a=>a.before=ctx.y.date,a=>a.comments++,a=>a.excluded++,a=>a.listedComments++,a=>a.replyGroups.Z=1,
+    a=>a.examples.pop(),a=>a.examples.push(a.examples[0]),a=>a.examples[0].source='글',a=>a.examples[0].board='질문',
+    a=>a.examples[0].k=a.examples[0].k==='G'?'F':'G',a=>a.examples[0].reason='',a=>a.examples[0].id=1]){
+  if(!o.examples.length)break
+  ctx.invalid=structuredClone(o)
+  change(ctx.invalid)
+  assert.throws(()=>run('mergeYear(m,{...y,official:invalid})'))
+ }
+}
+assert.equal(JSON.stringify(m),original)
+console.log('Annual',annualCount,run('cafeYear.notice'))
