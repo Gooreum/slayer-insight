@@ -1,11 +1,6 @@
 name: Evidence review
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 22 * * *'
-  push:
-    branches: [main]
-    paths: ['scripts/evidence.py','scripts/live.py','scripts/annual.py','scripts/cafe.py','.github/workflows/live.yml']
 concurrency: daily-evidence
 permissions:
   contents: read
